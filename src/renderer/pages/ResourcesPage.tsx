@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { useEffect, useState } from 'react';
 import type {
   ResourceUsageSnapshot,
@@ -68,13 +69,9 @@ export function ResourcesPage({
   ].filter((group) => group.services.length > 0);
 
   return (
-    <div className="settings-page configuration-page resource-usage-page">
-      <h1>{t('Resource usage')}</h1>
-      <p className="page-note">
-        {t(
+    <Page className="configuration-page resource-usage-page" title={t('Resource usage')} description={t(
           'CPU and memory are sampled every two seconds from Electron processes. Workspace totals include processes linked to their services; application totals include all Electron processes. A process shared by services is listed under each service, but counted once in workspace totals.',
-        )}
-      </p>
+        )}>
       {error && <p role="alert">{t(error)}</p>}
       {!snapshot && !error && <p role="status">{t('Collecting resource usage…')}</p>}
       {snapshot && (
@@ -146,6 +143,6 @@ export function ResourcesPage({
           </p>
         </>
       )}
-    </div>
+    </Page>
   );
 }

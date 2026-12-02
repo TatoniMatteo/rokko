@@ -56,6 +56,11 @@ jobs:
           xvfb-run --auto-servernum dbus-run-session -- sh scripts/qa/x11-session.sh corepack pnpm qa:profile
           --executable node_modules/electron/dist/electron
           --output .codex/tasks/ci-smoke/results/profile --x11
+      - name: Check workspace account register and isolated session reset
+        run: >-
+          xvfb-run --auto-servernum dbus-run-session -- sh scripts/qa/x11-session.sh corepack pnpm qa:accounts
+          --executable node_modules/electron/dist/electron
+          --output .codex/tasks/ci-smoke/results/accounts --x11
       - name: Check interface, keyboard, themes and localization
         run: >-
           xvfb-run --auto-servernum dbus-run-session -- sh scripts/qa/x11-session.sh corepack pnpm qa:interface

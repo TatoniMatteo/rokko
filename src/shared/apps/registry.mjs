@@ -1,4 +1,4 @@
-import { sharesWorkspace, servicePartition, workspacePartition } from './sessions.mjs';
+import { sharesWorkspace, servicePartition } from './sessions.mjs';
 import { normalizeHttpsUrl, validTitle } from '../security/validation.mjs';
 import { validNotificationGrant } from '../notifications/notifications.mjs';
 import { validIcon } from '../services/service-icons.mjs';
@@ -31,15 +31,13 @@ export function renameWorkspace(data, id, name) {
   const title = validTitle(name);
   return { ...data, workspaces: data.workspaces.map(workspace => workspace.id === id ? { ...workspace, name: title } : workspace) };
 }
-export function removeWorkspace(data, id, destinationId) {
+export function removeWorkspace(data, id) {
   if (data.workspaces.length <= 1) throw new Error('Mantieni almeno un workspace');
-  if (id === destinationId || !data.workspaces.some(workspace => workspace.id === id) ||
-      !data.workspaces.some(workspace => workspace.id === destinationId)) throw new Error('Scegli un workspace di destinazione');
-  return { ...data, workspaces: data.workspaces.filter(workspace => workspace.id !== id),
-    selectedWorkspaceId: data.selectedWorkspaceId === id ? destinationId : data.selectedWorkspaceId,
-    apps: [...data.apps.filter(app => app.workspaceId !== id),
-      ...data.apps.filter(app => app.workspaceId === id).map(app => ({ ...app, workspaceId: destinationId,
-        partition: sharesWorkspace(app) ? workspacePartition(destinationId) : app.partition }))] };
+  if (!data.workspaces.some(workspace => workspace.id === id)) throw new Error('Workspace non trovato');
+  const workspaces = data.workspaces.filter(workspace => workspace.id !== id);
+  return { ...data, workspaces,
+    selectedWorkspaceId: data.selectedWorkspaceId === id ? workspaces[0].id : data.selectedWorkspaceId,
+    apps: data.apps.filter(app => app.workspaceId !== id) };
 }
 export function reorderApp(data, id, direction) {
   if (direction !== -1 && direction !== 1) throw new Error('Direzione non valida');

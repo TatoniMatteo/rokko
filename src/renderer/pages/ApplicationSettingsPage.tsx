@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { DiagnosticsCard } from '../components/DiagnosticsCard';
 import { useState } from 'react';
 import { errorMessage } from '../preferences/i18n';
@@ -58,13 +59,7 @@ export function ApplicationSettingsPage({
     }
   }
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t('Settings')}</h1>
-          <p>{t('Make Rokko yours.')}</p>
-        </div>
-      </div>
+    <Page className="configuration-page" title={t('Settings')} description={t('Make Rokko yours.')} busy={busy}>
       <form
         className="settings-grid preference-grid"
         onSubmit={(event) => {
@@ -233,6 +228,6 @@ export function ApplicationSettingsPage({
           </details>
         </Card>
       </form>
-    </div>
+    </Page>
   );
 }

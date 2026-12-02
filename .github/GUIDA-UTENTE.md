@@ -31,6 +31,10 @@ La **Home** è la dashboard da cui aggiungere servizi, creare workspace e organi
 Con il tasto destro su un servizio o workspace apri il menu contestuale e i relativi comandi.
 Il gruppo **Azioni rapide**, alla fine della barra, apre Home, Impostazioni e Ricerca rapida.
 
+Le opzioni attive/disattive usano interruttori: premi Tab per raggiungerli e Spazio per cambiarli, oppure fai clic sull’etichetta. Dove è presente un pulsante **Salva**, conferma le modifiche prima di uscire.
+
+Le pagine usano la stessa intestazione e un unico pulsante **Indietro** in alto a destra, quando è possibile tornare a un’altra schermata di Rokko. **Annulla** nei moduli o nelle conferme resta un’azione distinta. Nei controlli del servizio, **Pagina web precedente/successiva** riguarda invece la cronologia del sito.
+
 ## Organizza workspace e barra
 
 Dalla Home scegli **Nuovo workspace**, assegna un nome e salvalo. Puoi poi aggiungervi servizi
@@ -47,24 +51,79 @@ chiamate e download. Puoi disabilitare questa regola in **Impostazioni → Ibern
 in quel caso nascondere il workspace non ferma le applicazioni già avviate. I servizi del gruppo **Sempre visibili** rimangono
 accessibili indipendentemente dal workspace selezionato.
 
-Quando elimini un workspace che contiene servizi, scegli dove trasferirli nella pagina di
-conferma. Eliminare un servizio dalla configurazione non equivale a cancellare il suo account
-presso il provider.
+Eliminare un workspace rimuove anche tutti i suoi servizi e riferimenti account da Rokko: nessun trasferimento è richiesto. La conferma indica quanti servizi saranno rimossi. Gli altri workspace e i servizi sempre visibili restano invariati. Deve rimanere almeno un workspace. La rimozione da Rokko non cancella gli account presso i provider.
 
 ## Usa gli account nel modo giusto
 
-Ogni servizio può usare una sessione indipendente oppure condividere quella del workspace.
-Nelle impostazioni del workspace trovi la gestione degli account Google e Microsoft e le
-opzioni di condivisione per i servizi presenti.
+Ogni workspace ha una propria sessione browser condivisa. Può contenere più account dello
+stesso provider: per esempio due account Google utilizzabili da Gmail e Calendar.
+I servizi con **Sessione del workspace** usano questo ambiente; quelli con **Sessione separata**
+e i servizi **Sempre visibili** mantengono il proprio login indipendente.
 
-Per esempio, Gmail e Calendar nello stesso workspace con sessione condivisa possono usare
-il login Google già effettuato, dove il provider lo consente. Un altro workspace mantiene
-una sessione distinta. I servizi **Sempre visibili** usano sessioni private.
-I login del tuo normale browser non vengono importati automaticamente in Rokko.
+La pagina del workspace raccoglie nome, account e rimozione. La scelta tra sessione condivisa e indipendente si trova nelle impostazioni del singolo servizio, tramite **Usa la sessione account del workspace**. Non occorre configurarla anche nella pagina del workspace.
 
-Cambiare workspace o modalità di sessione può mostrare un account diverso o richiedere un
-nuovo accesso. Rokko non trasferisce automaticamente i cookie fra sessioni. Anche il logout
-su un sito può coinvolgere altri servizi che condividono quella sessione.
+### Link e finestre di accesso
+
+Le pagine interne del servizio, i domini riconosciuti dello stesso provider e i passaggi di login rimangono in Rokko. Anche dopo un redirect, la navigazione della pagina di accesso continua internamente; i normali callback di autenticazione verso il servizio vengono riconosciuti. I redirect HTTPS restano nella vista corrente.
+
+Se un link interno richiede una nuova finestra, Rokko la apre con la stessa sessione del servizio, anche quando questa è indipendente dal workspace. Non viene aggiunto un nuovo servizio. I link verso siti esterni al contesto mostrano invece la scelta fra apertura in Rokko e browser esterno; lo stesso vale per i link esterni aperti da un popup.
+
+## Aggiungi e gestisci gli account
+
+1. Apri le impostazioni del workspace: la tabella **Account del workspace** è direttamente nella pagina, sotto il nome.
+2. Scegli **Aggiungi account**: si apre un popup. Inserisci l’email Google da collegare.
+3. Scegli **Accedi con Google** e completa il login nella finestra del provider.
+   La riga compare soltanto quando Google conferma una sessione valida per quell’email;
+   la finestra si chiude automaticamente. Se l’account è già connesso, non occorre ripetere il login.
+   Puoi annullare senza aggiungere righe; **Ricontrolla la sessione** ripete il controllo.
+4. Ripeti per collegare un secondo account Google nello stesso workspace.
+5. Aggiungi Gmail o un altro servizio nel medesimo workspace mantenendo attiva **Sessione del workspace**.
+   Il selettore account del sito può così usare entrambi gli account collegati.
+
+La verifica automatica è disponibile per Google. Microsoft e i provider personalizzati
+non sono ancora selezionabili per nuovi collegamenti; eventuali riferimenti precedenti
+rimangono gestibili. Se Google rifiuta l’accesso o la verifica non riesce, l’account non viene
+aggiunto: annulla e riprova. Non basta aver aperto la pagina di login o avere cookie Google.
+
+Il provider gestisce login, account predefinito e cambio account. Può aprire direttamente
+l’account predefinito: in quel caso scegli l’altro dal selettore del sito. Fare clic su una
+riga di Rokko apre la gestione del provider in una finestra dedicata, senza aggiungere servizi al workspace né forzare la selezione dell’identità indicata. Anche l’aggiunta di un account usa una finestra dedicata; la pagina del workspace resta aperta.
+I login del browser esterno non vengono importati.
+
+All’apertura delle impostazioni del workspace Rokko rileva gli account Google già connessi nella sessione condivisa del workspace, anche se il login precede questa tabella. Non apre finestre di accesso e non crea duplicati. I login nelle sessioni private dei servizi o in altri workspace restano separati. Un errore di rete non cancella le righe esistenti: riapri la pagina per riprovare. Un riferimento dimenticato può ricomparire se l’account è ancora connesso sul provider.
+
+### Leggi la tabella
+
+L’icona accanto al provider usa la sua favicon, con iniziale come ripiego. Le azioni nella
+tabella sono pulsanti a icona: passa il puntatore o usa Tab per leggerne il tooltip.
+
+
+La pagina contiene un’unica tabella ricercabile per email e provider, con favicon e azioni
+compatte a icona. Le colonne mostrano email, provider, data di aggiunta e ultima verifica
+riuscita della sessione. La verifica è un dato storico, non un indicatore di login in tempo
+reale. Durata effettiva e scadenza restano **Non disponibile** perché Google non le comunica.
+Dopo un reset, la verifica diventa **Non verificata**; ricollega l’email per verificarla nuovamente
+senza duplicare la riga. I riferimenti precedenti senza verifica vengono indicati allo stesso modo.
+Il registro è locale e persistente al riavvio; l’export di configurazione e quello legacy
+non trasferiscono questi riferimenti.
+
+### Rimuovi un account o reimposta una sessione
+
+Per disconnettere un singolo account usa **Gestisci sul provider** e le opzioni
+del provider. **Dimentica riferimento** rimuove soltanto la riga dal registro di Rokko;
+non disconnette il sito e non cancella il suo account.
+
+**Reimposta la sessione di questo workspace** cancella tutti i dati di accesso ai siti della
+sola sessione condivisa selezionata. La conferma elenca i servizi interessati: le loro viste
+e i popup vengono chiusi, chiamate e download si interrompono e le bozze non salvate possono
+andare perse. Servizi privati, servizi globali e altri workspace restano invariati.
+I servizi configurati e i riferimenti account restano nella tabella; dopo il reset dovrai
+accedere nuovamente. Se il reset non si completa, alcuni dati potrebbero essere già stati
+cancellati: resta nella pagina e riprova prima di proseguire.
+
+Cambiare modalità di sessione non trasferisce automaticamente i cookie. Il logout sul sito
+può interessare altri servizi che condividono lo stesso provider e la stessa sessione.
+Quando rimuovi un workspace vengono rimossi i suoi servizi e riferimenti account; le finestre di gestione aperte per quel workspace vengono chiuse. Anche il reset della sessione chiude quelle finestre.
 
 ## Cerca e cambia applicazione
 

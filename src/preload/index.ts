@@ -6,6 +6,13 @@ const receiveIcon = (_event: Electron.IpcRendererEvent, url: string, icon: strin
   for (const listener of iconListeners) listener(url, icon);
 };
 const api: RokkoAPI = {
+  refreshWorkspaceAccounts: id => ipcRenderer.invoke('rokko:account-refresh', id),
+  cancelWorkspaceAccountLogin: id => ipcRenderer.invoke('rokko:account-login-cancel', id),
+  checkWorkspaceAccountLogin: id => ipcRenderer.invoke('rokko:account-login-check', id),
+  addWorkspaceAccount: (id, input) => ipcRenderer.invoke('rokko:account-add', id, input),
+  openWorkspaceAccount: (id, accountId) => ipcRenderer.invoke('rokko:account-open', id, accountId),
+  forgetWorkspaceAccount: (id, accountId) => ipcRenderer.invoke('rokko:account-forget', id, accountId),
+  resetWorkspaceSession: id => ipcRenderer.invoke('rokko:workspace-session-reset', id),
   onLifecycle: callback => {
     const listener=(_event:Electron.IpcRendererEvent,state:import('../shared/contracts/model').ServiceLifecycle)=>callback(state);
     ipcRenderer.on('rokko:lifecycle-changed',listener);
@@ -83,7 +90,7 @@ const api: RokkoAPI = {
   removeApp: (id) => ipcRenderer.invoke('rokko:remove-app', id),
   updateApp: (id, input) => ipcRenderer.invoke('rokko:update-app', id, input),
   renameWorkspace: (id, name) => ipcRenderer.invoke('rokko:rename-workspace', id, name),
-  removeWorkspace: (id, destinationId) => ipcRenderer.invoke('rokko:remove-workspace', id, destinationId),
+  removeWorkspace: id => ipcRenderer.invoke('rokko:remove-workspace', id),
   reorderApp: (id, direction) => ipcRenderer.invoke('rokko:reorder-app', id, direction),
   testNotification: (id) => ipcRenderer.invoke('rokko:test-notification', id),
   getServiceIcon: (url) => ipcRenderer.invoke('rokko:service-icon', url),

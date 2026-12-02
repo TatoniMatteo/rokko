@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { useEffect, useState } from 'react';
 import type { AppSnapshot, WebApp } from '../../shared/contracts/model';
 import {
@@ -5,7 +6,7 @@ import {
   validateHibernation,
   type HibernationPolicy,
 } from '../../shared/hibernation/rules.mjs';
-import { Button, Card, TextField } from '../components/ui';
+import { Switch, Button, Card, TextField } from '../components/ui';
 import { HibernationRuleEditor } from '../components/HibernationRuleEditor';
 import { errorMessage, useI18n } from '../preferences/i18n';
 export function HibernationPage({
@@ -79,22 +80,7 @@ export function HibernationPage({
     setError('');
   }
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <div>
-          <h1>
-            {t('Service hibernation')}
-            {service && ' · ' + service.name}
-          </h1>
-          <p>
-            {t(
-              service
-                ? 'Rules apply only to this service. Accounts stay on this device.'
-                : 'Choose when background services sleep. Accounts stay on this device.',
-            )}
-          </p>
-        </div>
-      </div>
+    <Page className="configuration-page" title={t('Service hibernation') + (service ? ' · ' + service.name : '')} description={t(service ? 'Rules apply only to this service. Accounts stay on this device.' : 'Choose when background services sleep. Accounts stay on this device.')} busy={busy}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -128,8 +114,7 @@ export function HibernationPage({
             <Card>
               <h2>{t('At Rokko startup')}</h2>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   checked={startupEnabled}
                   disabled={busy}
                   onChange={(event) => changeStartup(event.target.checked)}
@@ -143,8 +128,7 @@ export function HibernationPage({
             <Card className="hibernation-inactivity">
               <h2>{t('Inactivity')}</h2>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   checked={inactivity?.enabled ?? false}
                   disabled={busy || (!inactivity && draft.rules.length >= 20)}
                   onChange={(event) => changeInactivity(event.target.checked, minutes)}
@@ -188,8 +172,7 @@ export function HibernationPage({
             <Card>
               <h2>{t('Hidden workspaces')}</h2>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   checked={draft.hiddenWorkspaces}
                   disabled={busy}
                   onChange={(event) => change({ ...draft, hiddenWorkspaces: event.target.checked })}
@@ -205,8 +188,7 @@ export function HibernationPage({
             <Card>
               <h2>{t('When selecting a service')}</h2>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   checked={draft.wakeOnSelection}
                   disabled={busy}
                   onChange={(event) => change({ ...draft, wakeOnSelection: event.target.checked })}
@@ -230,8 +212,7 @@ export function HibernationPage({
             <Card>
               <h2>{t('Custom rule protections')}</h2>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   disabled={busy}
                   checked={draft.protectAudio}
                   onChange={(event) => change({ ...draft, protectAudio: event.target.checked })}
@@ -239,8 +220,7 @@ export function HibernationPage({
                 {t('Keep services playing audio awake')}
               </label>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   disabled={busy}
                   checked={draft.protectDownloads}
                   onChange={(event) => change({ ...draft, protectDownloads: event.target.checked })}
@@ -248,8 +228,7 @@ export function HibernationPage({
                 {t('Keep services with active downloads awake')}
               </label>
               <label className="notification-toggle">
-                <input
-                  type="checkbox"
+                <Switch
                   disabled={busy}
                   checked={draft.protectDeviceAccess}
                   onChange={(event) =>
@@ -274,8 +253,7 @@ export function HibernationPage({
               <div className="hibernation-exclusions">
                 {snapshot.data.apps.map((service) => (
                   <label className="notification-toggle" key={service.id}>
-                    <input
-                      type="checkbox"
+                    <Switch
                       disabled={busy}
                       checked={draft.excludedServiceIds.includes(service.id)}
                       onChange={(event) =>
@@ -363,6 +341,6 @@ export function HibernationPage({
           </span>
         </div>
       </form>
-    </div>
+    </Page>
   );
 }

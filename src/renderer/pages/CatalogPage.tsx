@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { useState } from 'react';
 import { TextField } from '../components/ui';
 import { useI18n } from '../preferences/i18n';
@@ -15,13 +16,7 @@ export function CatalogPage({ onChoose }: { onChoose: (template?: ServiceTemplat
     service.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <div className="settings-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t('Add an application')}</h1>
-          <p>{t('Choose a service or connect your own website.')}</p>
-        </div>
-      </div>
+    <Page className="" title={t('Add an application')} description={t('Choose a service or connect your own website.')}>
       <TextField
         label={t('Search services')}
         id="catalog-search"
@@ -72,6 +67,6 @@ export function CatalogPage({ onChoose }: { onChoose: (template?: ServiceTemplat
           {t('No matching service. You can always add a custom website.')}
         </p>
       )}
-    </div>
+    </Page>
   );
 }

@@ -22,12 +22,12 @@ const icons = join(local, 'share', 'icons', 'hicolor', '512x512', 'apps');
 const applicationsMenu = join(local, 'share', 'applications');
 const bin = join(local, 'bin');
 const installedImage = join(applications, 'Rokko.AppImage');
-const desktopId = 'rokko.desktop';
+const desktopId = pkg.desktopName;
 const iconName = 'rokko';
 const startupWmClass = pkg.desktopName.replace(/\.desktop$/, '');
 const installedIcon = join(icons, `${iconName}.png`);
 const desktopFile = join(applicationsMenu, desktopId);
-const legacyDesktopFile = join(applicationsMenu, pkg.desktopName);
+const legacyDesktopFile = join(applicationsMenu, 'rokko.desktop');
 const legacyIcon = join(icons, `${pkg.desktopName}.png`);
 const updater = join(bin, 'rokko-update');
 const launcher = join(bin, 'rokko-launch');
@@ -93,10 +93,10 @@ const updateScript = join(root, 'scripts', 'linux', 'update-installed.sh');
 await writeFile(updater, `#!/bin/sh\nexec sh ${quote(updateScript)} "$@"\n`);
 await chmod(updater, 0o755);
 
-if (desktopId !== pkg.desktopName) {
+if (desktopId !== 'rokko.desktop') {
   try {
     const legacyEntry = await readFile(legacyDesktopFile, 'utf8');
-    if (legacyEntry.includes(installedImage)) await unlink(legacyDesktopFile);
+    if (legacyEntry.includes(installedImage) || legacyEntry.includes(launcher)) await unlink(legacyDesktopFile);
   } catch { /* The previous launcher may already be removed. */ }
   await unlink(legacyIcon).catch(() => {});
 }

@@ -119,6 +119,7 @@ export function validateProfile(data, preferences, activeAppId = null) {
   );
   nextPreferences.hibernation.excludedServiceIds=nextPreferences.hibernation.excludedServiceIds.filter(id=>ids.has(id));
   nextPreferences.hibernation.rules=nextPreferences.hibernation.rules.filter(rule=>rule.scope.kind==='all'||(rule.scope.kind==='service'?ids:workspaces).has(rule.scope.id));
+  if (nextPreferences.workspaceAccounts.some(account => !workspaces.has(account.workspaceId))) fail();
   nextPreferences.mutedServices = nextPreferences.mutedServices.filter(id => ids.has(id));
   if (!ids.has(nextPreferences.split.secondaryId)) nextPreferences.split.secondaryId = null;
   return {

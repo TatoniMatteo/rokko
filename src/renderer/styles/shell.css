@@ -169,3 +169,13 @@ body{font-family:Onest,sans-serif;background:var(--bg);color:var(--text)}button,
 .dock-top .dock-card,.dock-bottom .dock-card{height:50px;padding:3px 5px}
 @media(max-width:1000px){.settings-grid{grid-template-columns:1fr}.settings-page{padding:28px}.management-filters{flex-direction:column;gap:0}.management-filters>div{width:100%}}
 @media(prefers-reduced-motion:reduce){.management-row input[role=switch]::after{transition:none}.dock-services,.dock-actions,.app-tooltip{transition:none;animation:none}}
+
+/* Shared native switch: preserves keyboard, label and form behavior. */
+:root input[type=checkbox][role=switch]{appearance:none;display:inline-block;position:relative;flex:none;width:36px;min-width:36px;height:20px;min-height:20px;padding:2px;margin:0;border:1px solid var(--border);border-radius:999px;background:var(--panel2);vertical-align:middle;cursor:pointer;transition:background .15s,border-color .15s}
+:root input[type=checkbox][role=switch]::after{content:'';display:block;width:14px;height:14px;border-radius:50%;background:var(--muted);transform:translateX(0);transition:transform .15s,background .15s}
+:root input[type=checkbox][role=switch]:checked{background:var(--accent);border-color:var(--accent)}
+:root input[type=checkbox][role=switch]:checked::after{background:var(--on-accent);transform:translateX(16px)}
+:root input[type=checkbox][role=switch]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:root input[type=checkbox][role=switch]:disabled{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){:root input[type=checkbox][role=switch],:root input[type=checkbox][role=switch]::after{transition:none}}
+@media(forced-colors:active){:root input[type=checkbox][role=switch]:checked{background:Highlight}:root input[type=checkbox][role=switch]::after{background:ButtonText}:root input[type=checkbox][role=switch]:checked::after{background:HighlightText}}

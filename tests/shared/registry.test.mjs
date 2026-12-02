@@ -22,20 +22,19 @@ test('edit and move app', () => {
   assert.throws(() => appInput(original, { name: 'X', url: 'https://example.com', workspaceId: 'missing' }));
 });
 
-test('workspace transfer', () => {
+test('workspace deletion', () => {
   assert.equal(renameWorkspace(state(), 'a', ' New ').workspaces[0].name, 'New');
-  const transferred = removeWorkspace(state(), 'a', 'b');
-  assert.equal(transferred.selectedWorkspaceId, 'b');
-  assert.equal(transferred.apps.length, 3);
-  assert.ok(transferred.apps.every(item => item.workspaceId === 'b'));
-  assert.deepEqual(transferred.apps.map(item => item.partition), ['persist:rokko-2', 'persist:rokko-1', 'persist:rokko-3']);
-  assert.throws(() => removeWorkspace(state(), 'a', 'a'));
-  assert.throws(() => removeWorkspace(state(), 'a', 'missing'));
-  assert.throws(() => removeWorkspace(transferred, 'b', 'a'));
-  assert.throws(() => renameWorkspace(state(), 'missing', 'X'));
-  assert.throws(() => renameWorkspace(state(), 'a', ''));
+  const original = state();
+  const removed = removeWorkspace(original, 'a');
+  assert.equal(removed.selectedWorkspaceId, 'b');
+  assert.deepEqual(removed.apps, [original.apps[1]]);
+  assert.equal(original.apps.length, 3);
+  assert.equal(removeWorkspace(original, 'b').selectedWorkspaceId, 'a');
+  assert.throws(() => removeWorkspace(original, 'missing'));
+  assert.throws(() => removeWorkspace(removed, 'b'));
+  assert.throws(() => renameWorkspace(original, 'missing', 'X'));
+  assert.throws(() => renameWorkspace(original, 'a', ''));
 });
-
 test('workspace-local ordering', () => {
   const reordered = reorderApp(state(), '3', -1);
   assert.deepEqual(reordered.apps.map(item => item.id), ['3', '2', '1']);

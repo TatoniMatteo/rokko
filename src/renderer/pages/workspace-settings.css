@@ -1,0 +1,15 @@
+.settings-page.workspace-settings-page>.page-heading{max-width:none}
+.workspace-settings-content{display:grid;gap:32px;min-width:0}
+.workspace-identity{display:flex;align-items:end;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--border)}
+.workspace-identity>.ui-field{flex:1;max-width:480px;min-width:0}
+.workspace-settings-page .workspace-identity input{margin-bottom:0}
+.workspace-identity>.page-actions{padding-bottom:1px}
+.workspace-settings-page #workspace-removal{max-width:none;margin:0;padding:24px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent}
+.workspace-settings-page #workspace-removal h2{margin-bottom:12px}
+.workspace-settings-page #workspace-removal p{max-width:760px}
+.account-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.account-panel-heading h2{margin:0 0 8px}
+.account-panel-heading p{margin:0;color:var(--muted);font-size:13px}
+@media(max-width:760px){.workspace-identity,.account-panel-heading{align-items:stretch;flex-direction:column}.workspace-identity>.ui-field{max-width:none}.account-panel-heading>.page-actions{align-self:start}}
+
+.workspace-accounts-panel .account-filter input{margin-bottom:0}

@@ -1,0 +1,10 @@
+.settings-page.base-page{width:100%;max-width:none;height:100%;margin:0;padding:42px clamp(26px,5vw,64px) 44px;background:var(--bg);overflow:auto}
+.settings-page.base-page>.page-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:24px;width:100%;max-width:none;margin:0 0 28px}
+.base-page>.page-heading .page-heading-copy{min-width:0}
+.base-page>.page-heading h1{margin:0 0 12px;font-size:clamp(28px,2.8vw,36px);font-weight:600;letter-spacing:-1.15px;line-height:1.22;overflow-wrap:anywhere}
+.base-page>.page-heading p{margin:0;max-width:680px;font-size:13px;line-height:1.6;color:var(--muted)}
+.base-page>.page-heading .page-note{margin:0 0 10px}
+.base-page>.page-heading .page-back-button{min-height:44px;min-width:88px;margin:0;white-space:nowrap}
+@media(max-width:1000px){.settings-page.base-page{padding:28px}.settings-page.base-page>.page-heading{gap:16px}}
+@media(max-width:600px){.settings-page.base-page{padding:22px}}
+.settings-page.base-page>:not(.page-heading){margin-left:0;margin-right:0}

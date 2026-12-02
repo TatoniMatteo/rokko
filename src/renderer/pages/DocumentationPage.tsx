@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, TextField } from '../components/ui';
 import { LanguageContext, translate, useI18n } from '../preferences/i18n';
@@ -55,10 +56,7 @@ export function DocumentationPage({ onBack }: { onBack: () => void }) {
     setQuery('');
     requestAnimationFrame(() => { article.current?.focus(); article.current?.scrollIntoView({ block: 'start' }); });
   }
-  return <div className="settings-page documentation-page">
-    <header className="page-heading"><div><p className="page-note">ROKKO / {t('Documentation')}</p>
-      <h1>{t('User guide')}</h1><p>{t('Practical help, available offline.')}</p></div>
-      <Button variant="secondary" onClick={onBack}>{t('Back to settings')}</Button></header>
+  return <Page className="documentation-page" title={t('User guide')} description={t('Practical help, available offline.')} onBack={onBack} eyebrow={<>ROKKO / {t('Documentation')}</>}>
     <div className="guide-search"><TextField ref={input} type="search" label={t('Search the documentation')}
       value={query} onChange={event => setQuery(event.target.value)} />
       {query && <Button variant="secondary" onClick={() => { setQuery(''); input.current?.focus(); }}>
@@ -82,5 +80,5 @@ export function DocumentationPage({ onBack }: { onBack: () => void }) {
     {!query.trim() && headings.length > 0 && <aside className="guide-outline" aria-label={t('On this page')}><strong>{t('On this page')}</strong>
       {headings.map(heading => <a key={heading.id} href={`#${heading.id}`}>{heading.title}</a>)}</aside>}
     </div>
-  </div>;
+  </Page>;
 }

@@ -1,0 +1,28 @@
+.workspace-accounts-panel{min-width:0}
+.account-filter{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.account-filter{align-items:end;max-width:600px;margin-block:20px}
+.account-filter>.ui-field{flex:1;min-width:0}
+.account-table-scroll{overflow:auto;scrollbar-color:var(--border) var(--panel);scrollbar-width:thin}
+.account-table{border-collapse:collapse;width:100%;min-width:800px;text-align:left;font-size:13px}
+.account-table th,.account-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;line-height:1.6}
+.account-table th{font-weight:600}.account-table tbody th{overflow-wrap:anywhere;min-width:150px;max-width:250px}
+.account-table thead th{color:var(--muted);font-size:12px}
+.account-row-actions{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.account-row-actions .icon-btn{display:grid;place-items:center;width:30px;height:30px;min-height:30px;padding:0;flex:none}
+.account-row-actions .icon-btn:disabled{opacity:.45;cursor:default}
+.account-provider{display:flex;align-items:center;gap:8px}
+.account-provider .service-icon{width:20px;height:20px;flex:none;font-size:11px;border-radius:5px}
+.account-provider .service-icon img{width:100%;height:100%;object-fit:contain}
+.account-table td:last-child,.account-table th:last-child{width:78px}
+.account-add-form{display:grid;gap:16px;max-width:700px}.account-add-form>.ui-button{justify-self:start}
+.account-add-form label{display:block;margin-bottom:8px}.account-add-form select{width:100%}
+.account-table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.account-filter{flex-wrap:wrap}}
+
+
+.account-modal{width:min(560px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
+.account-modal::backdrop{background:color-mix(in srgb,var(--bg) 75%,transparent)}
+.account-modal input,.account-modal select{width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px}
+
+.account-modal h2{margin:0 0 20px}
+.settings-page .account-add-form :is(input,select){margin-bottom:0}

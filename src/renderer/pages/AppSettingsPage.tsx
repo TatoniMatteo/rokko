@@ -1,6 +1,7 @@
+import { Page } from '../components/Page';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Button, TextField, Spinner } from '../components/ui';
+import { Switch, Button, TextField, Spinner } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
 import type { AppInput, WebApp, Workspace } from '../../shared/contracts/model';
 import { normalizeHttpsUrl, validTitle } from '../../shared/security/validation.mjs';
@@ -78,13 +79,7 @@ export function AppSettingsPage({
   }
 
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <div>
-          <h1>{app ? t('Edit {name}', { name: app.name }) : t('Set up your application')}</h1>
-          <p>{t('Give it a name, choose its workspace and make it yours.')}</p>
-        </div>
-      </div>
+    <Page className="configuration-page" title={app ? t('Edit {name}', { name: app.name }) : t('Set up your application')} description={t('Give it a name, choose its workspace and make it yours.')} onBack={onBack} busy={busy || readingIcon}>
       <form className="settings-form service-form" noValidate onSubmit={handleSubmit}>
         <TextField
           label={t('Application name')}
@@ -201,9 +196,8 @@ export function AppSettingsPage({
         </details>
         <section className="full-width session-settings">
           <label className="notification-toggle">
-            <input
+            <Switch
               id="app-shared-session"
-              type="checkbox"
               checked={Boolean(draft.workspaceId !== null && draft.shareWorkspaceSession)}
               disabled={busy || readingIcon || draft.workspaceId === null}
               onChange={(event) =>
@@ -220,9 +214,8 @@ export function AppSettingsPage({
         </section>
         <section className="full-width notification-settings" aria-label={t('Notifications')}>
           <label className="notification-toggle" htmlFor="app-notifications">
-            <input
+            <Switch
               id="app-notifications"
-              type="checkbox"
               disabled={busy || readingIcon || !origin}
               checked={Boolean(origin && draft.notificationOrigin === origin)}
               onChange={(event) => {
@@ -278,15 +271,7 @@ export function AppSettingsPage({
           <Button className="primary" type="submit" aria-busy={busy} disabled={busy || readingIcon}>
             {busy ? t('Saving') : app ? t('Save changes') : t('Add application')}
           </Button>
-          <Button
-            variant="secondary"
-            className="secondary"
-            type="button"
-            disabled={busy}
-            onClick={onBack}
-          >
-            {t('Cancel')}
-          </Button>
+
         </div>
       </form>
       {app && (
@@ -322,6 +307,6 @@ export function AppSettingsPage({
           )}
         </section>
       )}
-    </div>
+    </Page>
   );
 }

@@ -32,17 +32,74 @@ Hiding a workspace hibernates its services by default, interrupting notification
 Disable this behavior in **Settings → Service hibernation** if you want loaded services to continue running.
 Services in **Always visible** remain independent of the selected workspace.
 
-When removing a workspace that contains services, choose where to transfer them. Removing a configured service does not delete its provider account.
+Removing a workspace also removes all its services and account references from Rokko. No transfer destination is required; confirmation shows the number of affected services. Other workspaces and Always-visible services are preserved. At least one workspace must remain. Removing configuration from Rokko does not delete provider accounts.
 
-## Use separate accounts
+Boolean options use switches. Reach a switch with Tab and toggle it with Space or click its label. Where a **Save** button is present, confirm the changes before leaving.
 
-A service can use an independent session or share its workspace session.
-Workspace settings include Google and Microsoft account management and session-sharing options.
-For example, Gmail and Calendar in a shared workspace can reuse a Google login where the provider allows it.
-Another workspace keeps a separate session. Always-visible services use private sessions.
-Logins from your ordinary browser are not imported automatically.
+Pages share the same header and one **Back** button at the top right when a return destination is available. **Cancel** in a form or confirmation remains a separate action. In service controls, **Previous web page/Next web page** refer to the website history instead.
 
-Changing workspace or session mode can require signing in again. Logging out may affect other services sharing that session.
+## Use workspace accounts
+
+Each workspace has its own shared browser session, which can hold multiple identities with the same provider.
+For example, two Google accounts can be available to Gmail and Calendar in that workspace.
+Services using Workspace session share this environment. Separate service sessions and Always-visible services keep independent logins.
+
+Workspace settings bring together the name, accounts and removal controls. Choose between shared and separate sessions in each service’s settings, using **Use the workspace account session**. There is no second session configuration list in workspace settings.
+
+### Add and manage identities
+
+1. Open workspace settings: the **Workspace accounts** table is directly below the workspace name.
+2. Choose **Add account** to open the popup and enter the Google email to connect.
+3. Choose **Sign in with Google** and complete authentication in the provider window.
+   The row appears only after Google confirms a valid session for that email, and the window closes automatically.
+   An already connected identity does not require another login. Cancel adds no row;
+   **Check session again** repeats verification.
+4. Repeat to connect another Google account in the same workspace.
+5. Add Gmail or another service to that workspace with Workspace session enabled.
+   The provider account chooser can then use both identities.
+
+Automatic verification currently supports Google. Microsoft and custom providers cannot be selected
+for new connections yet; existing references remain manageable. If Google refuses sign-in or verification
+fails, no account is added: cancel and retry. A login page or Google cookies alone do not prove completion.
+
+The provider owns login, account switching and the default identity. A site may open its default account directly;
+use its account chooser to change identities. A row in Rokko opens provider management in a dedicated window, without adding services or forcing selection of the identity on that row. Adding an account also uses a dedicated window; workspace settings remain open.
+External-browser logins are not imported.
+
+Opening workspace settings discovers Google accounts already connected to the shared workspace session, including logins created before this table existed. It opens no login window and creates no duplicates. Separate service sessions and other workspaces stay separate. Network errors preserve existing rows; reopen the page to retry. A forgotten reference can reappear while its provider session remains connected.
+
+### Read the account table
+
+The icon next to the provider uses its favicon, with an initial as fallback. Table actions use
+icon buttons: hover over them or focus them with Tab to read their tooltips.
+
+
+The page contains one searchable table with provider favicons and compact icon actions.
+Columns show email, provider, date added and last successful session verification.
+Verification is historical, not a live login indicator. Actual duration and expiry remain **Not available**
+because Google does not expose them. Reset changes verification to **Not verified**;
+connect that email again to verify it without creating a duplicate row. Older unverified references show the same status.
+References persist across restarts. Configuration and legacy exports do not transfer the register.
+
+### Remove an identity or reset a session
+
+Use **Manage at provider** to disconnect a single identity through the provider.
+**Forget reference** only removes its row from Rokko: it does not sign out or delete the provider account.
+
+**Reset this workspace session** clears website login data only in the selected shared workspace session.
+The confirmation lists affected services. Their views and popups close, calls and downloads stop, and unsaved drafts may be lost.
+Separate service sessions, global services and other workspaces are kept.
+Configured services and account references remain; sign in again after the reset.
+A failed reset can already have cleared some data: remain on the page and retry before continuing.
+
+Changing session mode does not copy cookies. Signing out at a provider can affect other services sharing the same workspace session.
+Removing a workspace deletes its configured services and account references, and closes its provider management windows. Resetting that workspace session also closes those windows.
+
+## Links and sign-in windows
+
+Service pages, recognized domains belonging to the same provider and sign-in steps remain in Rokko. After a redirect, navigation within the sign-in page continues internally; standard authentication callbacks to the service are recognized. HTTPS server redirects stay in the current view.
+
+When an internal link requests a new window, Rokko opens it with the same service session, including independent sessions. No service is added. Links to sites outside that context still offer the choice between Rokko and the external browser; external links from popups follow the same rule.
 
 ## Search and switch applications
 

@@ -179,3 +179,70 @@ non cambiano pagina né scartano bozze delle impostazioni.
 
 Le regole persistono nel profilo locale; l'export portabile attuale non le trasferisce e
 l'export legacy le omette. Un riavvio rimuove le sospensioni manuali e rivaluta le regole.
+
+## Registro account dei workspace
+
+Le preferenze persistite in SQLite contengono `workspaceAccounts`, opzionale nei profili
+precedenti e normalizzato a un array vuoto. Ogni riferimento ha ID, workspace, etichetta
+utente, tipo provider, URL di gestione, `createdAt` e `lastOpenedAt`. Non contiene cookie,
+token, password o scadenze dedotte. Per Google conserva inoltre `providerId` e `verifiedAt`: ultima verifica, non stato live. Il registro non viene esportato
+nei file di configurazione portabili/legacy. Le API dedicate aggiornano il registro;
+un salvataggio generico di preferenze conserva il registro corrente per evitare overwrite
+da snapshot UI precedenti. La rimozione di un workspace elimina i suoi servizi e riferimenti nella
+stessa transazione e ne esegue il teardown; non richiede una destinazione di trasferimento. Nessuna modifica allo schema SQL o alle partizioni già esistenti.
+
+Identità dello stesso provider nel workspace condividono la partizione Chromium del
+workspace. La gestione del provider usa una BrowserWindow dedicata riusata per workspace/URL, senza creare servizi. Login e gestione condividono la stessa partizione e i vincoli di navigazione; le finestre sono chiuse su reset, rimozione workspace e uscita.
+Il reset chiude tutte le viste e i popup di quella partizione, sospende la loro ricreazione
+durante la pulizia, chiude connessioni e cancella storage, autenticazione HTTP e cache.
+Le altre partizioni non sono toccate. Un reset parzialmente fallito è segnalato e non
+è dichiarato reversibile. Le guide utente spiegano selezione e logout gestiti dal provider.
+
+L’aggiunta usa un dialog HTML modale e una finestra Electron nella partizione del workspace.
+Solo Google è abilitato per nuovi collegamenti. `google-session.mjs` interroga con credenziali
+Chromium della partizione l’interfaccia browser Google ListAccounts (base64/protobuf),
+seguendo [lo schema Chromium](https://chromium.googlesource.com/chromium/src/+/main/google_apis/gaia/list_accounts_response.proto).
+Richiede email corrispondente e flag esplicito di sessione valida; cookie e navigazione
+innescano controlli, senza autorizzare il salvataggio. Annullamento, timeout o errore non
+creano riferimenti. Il protocollo non è un’API OAuth pubblica stabile: cambi di formato
+possono impedire la verifica. Il reset invalida `verifiedAt`; collegare nuovamente la stessa
+identità aggiorna la riga. Durante l’accesso reset e rimozione del workspace sono bloccati.
+
+All’apertura della pagina account, `account-refresh` verifica Google sulla sola partizione
+condivisa del workspace e riconcilia identità per providerId/email canonica. Preserva righe
+storiche, ID e date originali; errori non modificano il registro. Durante la verifica il
+workspace non può essere resettato o rimosso; richieste concorrenti condividono la stessa Promise.
+
+La tabella account è integrata nelle impostazioni del workspace, senza route o lista
+condivisione duplicate. Il draft del nome e quello del popup account concorrono al guard
+delle modifiche non salvate. La modalità di sessione si modifica nel singolo servizio.
+I controlli booleani locali riusano `Switch`: input checkbox nativo con role switch e
+aria-checked coerente con checked, stile comune, tastiera/label/disabled nativi.
+
+## Navigazione interna e autenticazione
+
+`shared/apps/navigation.mjs` distingue origine configurata e pagina attuale, sottodomini
+del servizio, famiglie provider esplicite, host login noti e callback OAuth/OIDC/SAML
+verso il servizio. Non indovina il sito dalle ultime due etichette del dominio. I redirect
+HTTPS rimangono interni come prima; HTTP e protocolli esterni non acquisiscono questa regola.
+La stessa classificazione governa will-navigate e window.open nelle viste servizio e nei
+popup posseduti; i popup mantengono la Session originale anche per servizi privati.
+Navigazione esterna da popup usa il prompt del servizio proprietario. Il registro servizi
+non cambia; restano il limite di due popup e la chiusura nel teardown del servizio.
+
+Se il prompt esterno è richiesto da un popup, la finestra sorgente si nasconde temporaneamente
+per rendere visibile il dialog nella shell e viene ripristinata alla risposta; il teardown
+rimuove anche questo riferimento.
+
+## Base comune delle pagine
+
+Tutte le 19 pagine autonome usano `renderer/components/Page.tsx`: contenitore, intestazione,
+titolo/descrizione e Back localizzato con stile comune. `PageNavigationContext` porta dalla
+shell destinazione e stato busy, eliminando il precedente pulsante globale duplicato.
+Le pagine con ritorno specifico (guida, ricerca, form) mantengono il proprio callback e
+il guard delle modifiche non salvate. Home, recupero e stati del servizio senza destinazione
+non mostrano un ritorno fittizio. WorkspaceAccountsPage è una sezione incorporata, non
+una pagina autonoma. Annulla di form/dialog e cronologia web restano azioni distinte.
+
+Identità Linux: desktop ID dev.rokko.desktop e app_id Wayland dev.rokko allineati tramite app.setDesktopName; installer locale usa lo stesso ID.
+Le dipendenze di build tar, minimatch e cross-spawn sono fissate alle versioni corrette tramite overrides pnpm; audit senza avvisi il 2 dicembre 2026.

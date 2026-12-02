@@ -1,6 +1,7 @@
+import { Page } from '../components/Page';
 import { useEffect, useRef, useState } from 'react';
 import type { AppData, WebApp, Workspace } from '../../shared/contracts/model';
-import { TextField, Button } from '../components/ui';
+import { TextField } from '../components/ui';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { useI18n } from '../preferences/i18n';
 
@@ -72,20 +73,7 @@ export function QuickSwitchPage({
     return () => document.removeEventListener('keydown', escape);
   }, [onClose]);
   return (
-    <div className="settings-page configuration-page quick-switch">
-      <div className="page-heading">
-        <div>
-          <h1>{t('Quick switch')}</h1>
-          <p>
-            {t(
-              'Search your applications, workspaces and Rokko commands. Website contents stay private.',
-            )}
-          </p>
-        </div>
-        <Button variant="secondary" onClick={onClose}>
-          {t('Close search')}
-        </Button>
-      </div>
+    <Page className="configuration-page quick-switch" title={t('Quick switch')} description={t('Search your applications, workspaces and Rokko commands. Website contents stay private.')} onBack={onClose}>
       <TextField
         id="quick-search"
         label={t('Search')}
@@ -140,6 +128,6 @@ export function QuickSwitchPage({
         ))}
       </div>
       {!entries.length && <p role="status">{t('No results')}</p>}
-    </div>
+    </Page>
   );
 }

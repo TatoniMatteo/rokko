@@ -34,11 +34,11 @@ export async function serviceFixture(client, {intercept = true} = {}) {
     void client
       .send(
         'Fetch.fulfillRequest',
-        new URL(request.url).pathname === '/redirect-http'
+        ['/redirect-http', '/redirect-login'].includes(new URL(request.url).pathname)
           ? {
               requestId,
               responseCode: 302,
-              responseHeaders: [{ name: 'location', value: 'http://blocked.rokko.test/' }],
+              responseHeaders: [{ name: 'location', value: new URL(request.url).pathname === '/redirect-login' ? 'https://identity.rokko.test/login' : 'http://blocked.rokko.test/' }],
               body: '',
             }
           : {

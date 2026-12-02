@@ -75,6 +75,13 @@ export interface ViewBounds { x: number; y: number; width: number; height: numbe
 export interface ContextMenuRequest { kind: 'service' | 'workspace' | 'global'; id: string }
 export type ContextMenuAction = 'open' | 'suspend' | 'resume' | 'hibernation' | 'edit' | 'reload' | 'browser' | 'services' | 'hide' | 'show' | 'controls' | 'remove' | 'reorder';
 export interface RokkoAPI {
+  refreshWorkspaceAccounts(workspaceId: string): Promise<AppSnapshot>;
+  cancelWorkspaceAccountLogin(workspaceId: string): Promise<void>;
+  checkWorkspaceAccountLogin(workspaceId: string): Promise<void>;
+  addWorkspaceAccount(workspaceId: string, input: import('../accounts/accounts.mjs').WorkspaceAccountInput): Promise<AppSnapshot>;
+  openWorkspaceAccount(workspaceId: string, accountId: string): Promise<AppSnapshot>;
+  forgetWorkspaceAccount(workspaceId: string, accountId: string): Promise<AppSnapshot>;
+  resetWorkspaceSession(workspaceId: string): Promise<AppSnapshot>;
   onLifecycle(callback:(state:ServiceLifecycle)=>void):()=>void;
   setSplit(secondaryId:string|null,ratio:number):Promise<AppSnapshot>;
   previewSplitRatio(ratio:number):void;
@@ -119,7 +126,7 @@ export interface RokkoAPI {
   removeApp(id: string): Promise<AppSnapshot>;
   updateApp(id: string, input: AppInput): Promise<AppSnapshot>;
   renameWorkspace(id: string, name: string): Promise<AppSnapshot>;
-  removeWorkspace(id: string, destinationId: string): Promise<AppSnapshot>;
+  removeWorkspace(id: string): Promise<AppSnapshot>;
   reorderApp(id: string, direction: -1 | 1): Promise<AppSnapshot>;
   testNotification(id: string): Promise<void>;
   getServiceIcon(url: string): Promise<string | null>;

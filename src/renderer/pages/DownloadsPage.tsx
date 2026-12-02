@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { useEffect, useState } from 'react';
 import type { DownloadInfo, WebApp } from '../../shared/contracts/model';
 import { Button, Card } from '../components/ui';
@@ -25,13 +26,9 @@ export function DownloadsPage({ services }: { services: WebApp[] }) {
     };
   }, []);
   return (
-    <div className="settings-page configuration-page">
-      <h1>{t('Downloads')}</h1>
-      <p className="page-note">
-        {t(
+    <Page className="configuration-page" title={t('Downloads')} description={t(
           'Choose a destination in the native save dialog. Existing files require confirmation. Suspending or removing a service cancels its active downloads. History lasts until Rokko closes.',
-        )}
-      </p>
+        )}>
       {error && <p role="alert">{t(error)}</p>}
       {!items.length && (
         <Card>
@@ -79,6 +76,6 @@ export function DownloadsPage({ services }: { services: WebApp[] }) {
           )}
         </Card>
       ))}
-    </div>
+    </Page>
   );
 }

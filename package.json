@@ -1,7 +1,7 @@
 {
   "name": "rokko",
   "private": true,
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.7",
   "description": "Rokko \u2014 Linux-first local workspace for web apps",
   "main": "./out/main/index.js",
   "license": "GPL-3.0-or-later",
@@ -33,6 +33,7 @@
     "design:watch": "node scripts/design/figcraft.mjs --watch",
     "lint": "oxlint --deny-warnings src scripts tests build electron.vite.config.ts",
     "qa:resources": "node scripts/qa/resources.mjs",
+    "qa:accounts": "node scripts/qa/accounts.mjs --app scripts/qa/accounts-entry.cjs",
     "qa:profile": "node scripts/qa/profile.mjs --app scripts/qa/profile-entry.cjs",
     "qa:interface": "node scripts/qa/interface.mjs --app scripts/qa/profile-entry.cjs",
     "qa:connections": "node scripts/qa/connections.mjs --app scripts/qa/profile-entry.cjs",
