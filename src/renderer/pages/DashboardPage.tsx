@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { Button, Card } from '../components/ui';
 import type { AppData } from '../../shared/contracts/model';
 import { orderedCards, type Preferences } from '../../shared/preferences/preferences.mjs';
@@ -12,8 +13,7 @@ export function DashboardPage({ data, preferences, onNewWorkspace, onCatalog, on
   const t = useI18n();
   const cards = orderedCards(data, preferences);
   const cardName = (id: string) => data.workspaces.find(w => w.id === id)?.name ?? t('Always visible');
-  return <div className="settings-page dashboard welcome"><div className="page-heading"><div className="dashboard-heading-copy">
-    <h1>{t('Your space, your way.')}</h1><p>{t('All your services. Just the workspaces you need.')}</p></div></div>
+  return <Page className="dashboard welcome" title={t('Your space, your way.')} description={t('All your services. Just the workspaces you need.')}>
     <div className="page-actions dashboard-actions"><Button className="primary" onClick={onCatalog}><Icon name="plus"/>{t('Add application')}</Button>
       <Button variant="secondary" className="secondary" onClick={onNewWorkspace}>{t('New workspace')}</Button>
       <Button variant="secondary" className="secondary" onClick={() => onOrganize()}>{t('Organize')}</Button></div>
@@ -36,5 +36,5 @@ export function DashboardPage({ data, preferences, onNewWorkspace, onCatalog, on
         <Button variant="secondary" onClick={() => onOrganize(id)}>{t('Manage services')}</Button>
       </Card>;
     })}</div>
-  </div>;
+  </Page>;
 }

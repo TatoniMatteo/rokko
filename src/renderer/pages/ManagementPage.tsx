@@ -1,4 +1,5 @@
-import { Button, TextField } from '../components/ui';
+import { Page } from '../components/Page';
+import { Switch, Button, TextField } from '../components/ui';
 import { useState } from 'react';
 import type { AppData, ContextMenuRequest, WebApp, Workspace } from '../../shared/contracts/model';
 import type { Preferences } from '../../shared/preferences/preferences.mjs';
@@ -23,10 +24,7 @@ export function ManagementPage({ mode, data, preferences, initialWorkspace, busy
   const services = data.apps.filter(a => (workspace === 'all' || a.workspaceId === (workspace === 'global' ? null : workspace)) &&
     matches(a.name + ' ' + a.url + ' ' + workspaceName(a.workspaceId)));
   const workspaces = data.workspaces.filter(w => matches(w.name));
-  return <div className="settings-page management-page"><div className="page-heading"><div>
-    <h1>{t('Organize')}</h1>
-    <p>{t(mode === 'services' ? 'Manage every service, including hidden workspaces and global apps.' : 'Manage workspace names, accounts and visibility in one place.')}</p>
-  </div></div><div className="page-actions dashboard-actions">
+  return <Page className="management-page" title={t('Organize')} description={t(mode === 'services' ? 'Manage every service, including hidden workspaces and global apps.' : 'Manage workspace names, accounts and visibility in one place.')}><div className="page-actions dashboard-actions">
     <Button className="primary" onClick={mode === 'services' ? onCatalog : onNewWorkspace}><Icon name="plus"/>
       {t(mode === 'services' ? 'Add application' : 'New workspace')}</Button></div>
     <nav className="management-tabs" aria-label={t('Organize')}>
@@ -55,10 +53,10 @@ export function ManagementPage({ mode, data, preferences, initialWorkspace, busy
           <small>{t(data.apps.filter(a => a.workspaceId === w.id).length === 1 ? '{count} service' : '{count} services',
             { count: data.apps.filter(a => a.workspaceId === w.id).length })}</small></div>
         <label className="visibility-control"><span className="sr-only">{t('Show {name} in dock', { name: w.name })}</span>
-          <input type="checkbox" role="switch" aria-checked={!preferences.hiddenWorkspaces.includes(w.id)} checked={!preferences.hiddenWorkspaces.includes(w.id)} disabled={busy}
+          <Switch checked={!preferences.hiddenWorkspaces.includes(w.id)} disabled={busy}
             onChange={() => onVisibility(w)}/></label>
         <button className="icon-btn" disabled={busy} aria-label={t('Edit workspace {name}', { name: w.name })} onClick={() => onEditWorkspace(w)}><Icon name="more"/></button>
       </div>)}</div>
       {!(mode === 'services' ? services : workspaces).length && <p className="page-note">{t('No results.')}</p>}
-    </section></div>;
+    </section></Page>;
 }

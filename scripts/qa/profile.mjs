@@ -148,13 +148,13 @@ try {
   result.transferSessions = true;
   const previous = (await state()).data;
   assert.equal(
-    await run('window.rokko.removeWorkspace("b","missing").then(()=>false,()=>true)'),
+    await run('window.rokko.removeWorkspace("missing").then(()=>false,()=>true)'),
     true,
   );
   assert.deepEqual((await state()).data, previous);
-  await run('window.rokko.removeWorkspace("a","b")');
+  await run('window.rokko.removeWorkspace("a")');
   assert.equal((await state()).data.workspaces.length, 1);
-  assert.equal(await run('window.rokko.removeWorkspace("b","b").then(()=>false,()=>true)'), true);
+  assert.equal(await run('window.rokko.removeWorkspace("b").then(()=>false,()=>true)'), true);
   assert.equal((await state()).data.apps.find((a) => a.id === 'global').workspaceId, null);
   await run('window.rokko.moveApp("p2","s2",true)');
   await show('p2');
@@ -183,6 +183,23 @@ try {
   await run('window.rokko.reload()');
   await fixture.ready('https://login.rokko.test/p2');
   result.navigationPolicy = true;
+  const oauthUrl = 'https://identity.rokko.test/authorize?client_id=fixture&response_type=code&redirect_uri=' + encodeURIComponent('https://login.rokko.test/p2');
+  await remote.evaluate(`location.href=${JSON.stringify(oauthUrl)}`);
+  const authorization = await fixture.ready(oauthUrl);
+  assert.equal((await state()).externalLinkRequests.length, 0);
+  await fixture.evaluate(authorization.session, 'location.href="https://identity.rokko.test/consent"');
+  const consent = await fixture.ready('https://identity.rokko.test/consent');
+  assert.equal((await state()).externalLinkRequests.length, 0);
+  await fixture.evaluate(consent.session, 'location.href="https://login.rokko.test/p2"');
+  const callback = await fixture.ready('https://login.rokko.test/p2');
+  await fixture.evaluate(callback.session, 'location.href="/redirect-login"');
+  const redirectedLogin = await fixture.ready('https://identity.rokko.test/login');
+  await fixture.evaluate(redirectedLogin.session, 'location.href="/redirected-consent"');
+  const redirectedConsent = await fixture.ready('https://identity.rokko.test/redirected-consent');
+  assert.equal((await state()).externalLinkRequests.length, 0);
+  await fixture.evaluate(redirectedConsent.session, 'location.href="https://login.rokko.test/p2"');
+  await fixture.ready('https://login.rokko.test/p2');
+  result.internalAuthenticationNavigation = true;
   const redirectPage = await fixture.ready('https://login.rokko.test/p2');
   await fixture.evaluate(redirectPage.session, 'location.href="/redirect-http"');
   await cancelExternalRequest('http://blocked.rokko.test/');
@@ -192,6 +209,23 @@ try {
     await fixture.evaluate(recoveredPage.session, 'window.open("file:///etc/passwd") === null'),
     true,
   );
+  await fixture.evaluate(recoveredPage.session, 'window.open("https://login.rokko.test/internal-popup"); undefined');
+  const internalPopup = await fixture.ready('https://login.rokko.test/internal-popup');
+  assert.equal((await state()).externalLinkRequests.length, 0);
+  await fixture.evaluate(internalPopup.session, 'location.href="/popup-next"');
+  const popupNext = await fixture.ready('https://login.rokko.test/popup-next');
+  const targetInfo = (await client.send('Target.getTargets')).targetInfos;
+  assert.equal(targetInfo.find(target=>target.targetId===internalPopup.id).browserContextId,
+    targetInfo.find(target=>target.targetId===recoveredPage.id).browserContextId);
+  await fixture.evaluate(popupNext.session, 'location.href="https://outside.rokko.test/"');
+  await eventually(async () => (await state()).externalLinkRequests.length, 'external popup choice');
+  await eventually(async () => (await fixture.evaluate(popupNext.session, 'document.visibilityState')) === 'hidden', 'popup yields to link choice');
+  await cancelExternalRequest('https://outside.rokko.test/');
+  await eventually(async () => (await fixture.evaluate(popupNext.session, 'document.visibilityState')) === 'visible', 'popup restored after cancellation');
+  await client.send('Target.closeTarget', {targetId:internalPopup.id});
+  await fixture.evaluate(recoveredPage.session, 'window.open("https://outside.rokko.test/new-tab"); undefined');
+  await cancelExternalRequest('https://outside.rokko.test/new-tab');
+  result.internalPopupAndExternalChoice = true;
   result.redirectAndPopupPolicy = true;
   await click('Impostazioni');
   await click('Esporta configurazione');

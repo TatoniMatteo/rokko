@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import { Button } from '../components/ui';
 import { useI18n } from '../preferences/i18n';
 
@@ -11,9 +12,7 @@ interface ServiceErrorPageProps {
 export function ServiceErrorPage({ failure, onRetry, onBrowser, onEdit }: ServiceErrorPageProps) {
   const t = useI18n();
   return (
-    <div className="service-error" role="alert">
-      <h1>{t(failure.title)}</h1>
-      <p>{t(failure.message)}</p>
+    <Page className="configuration-page" title={t(failure.title)} description={t(failure.message)} role="alert">
       <div className="page-actions">
         <Button className="primary" onClick={onRetry}>
           {t('Try again')}
@@ -25,6 +24,6 @@ export function ServiceErrorPage({ failure, onRetry, onBrowser, onEdit }: Servic
           {t('Edit application')}
         </Button>
       </div>
-    </div>
+    </Page>
   );
 }

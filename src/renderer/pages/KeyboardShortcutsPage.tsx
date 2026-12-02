@@ -1,15 +1,10 @@
+import { Page } from '../components/Page';
 import { useI18n } from '../preferences/i18n';
 
 export function KeyboardShortcutsPage() {
   const t = useI18n();
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t('Keyboard shortcuts')}</h1>
-          <p>{t('Move between applications without leaving the keyboard.')}</p>
-        </div>
-      </div>
+    <Page className="configuration-page" title={t('Keyboard shortcuts')} description={t('Move between applications without leaving the keyboard.')}>
       <section className="settings-card">
         <dl className="shortcut-list">
           <dt><kbd>Ctrl + K</kbd></dt><dd>{t('Quick switch')}</dd>
@@ -40,6 +35,6 @@ export function KeyboardShortcutsPage() {
           )}
         </p>
       </section>
-    </div>
+    </Page>
   );
 }

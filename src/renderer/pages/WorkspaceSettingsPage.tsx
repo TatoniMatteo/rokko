@@ -1,20 +1,22 @@
-import type { FormEvent } from 'react';
+import { Page } from '../components/Page';
+import type { FormEvent, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+import { AccountModal } from '../components/AccountModal';
 import { Button, TextField } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
-import type { AppData, WebApp, Workspace } from '../../shared/contracts/model';
+import type { AppData, Workspace } from '../../shared/contracts/model';
 import { validTitle } from '../../shared/security/validation.mjs';
-import { sharesWorkspace } from '../../shared/apps/sessions.mjs';
+import './workspace-settings.css';
 
 interface WorkspaceSettingsPageProps {
   workspace?: Workspace;
   data: AppData;
   busy: boolean;
+  accountsLoading?: boolean;
   onSave: (name: string) => void;
-  onRemove: (destination: string) => void;
+  onRemove: () => void;
   onBack: () => void;
-  onSession: (app: WebApp, shared: boolean) => void;
-  onAccount: (provider: 'google' | 'microsoft') => void;
+  accounts: (onDirty: (dirty: boolean) => void) => ReactNode;
   onDirty: (dirty: boolean) => void;
   removalRequested?: number;
 }
@@ -23,23 +25,24 @@ export function WorkspaceSettingsPage({
   workspace,
   data,
   busy,
+  accountsLoading = false,
   onSave,
   onRemove,
   onBack,
-  onSession,
-  onAccount,
+  accounts,
   onDirty,
   removalRequested,
 }: WorkspaceSettingsPageProps) {
   const t = useI18n();
   const [name, setName] = useState(workspace?.name ?? '');
-  const [destination, setDestination] = useState('');
+  const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [nameError, setNameError] = useState('');
+  const [accountsDirty, setAccountsDirty] = useState(false);
   useEffect(() => {
     if (removalRequested)
       requestAnimationFrame(() => {
         document.getElementById('workspace-removal')?.scrollIntoView({ block: 'nearest' });
-        document.getElementById('workspace-destination')?.focus();
+        document.getElementById('workspace-remove-button')?.focus();
       });
   }, [removalRequested]);
   const count = data.apps.filter((app) => app.workspaceId === workspace?.id).length;
@@ -57,15 +60,9 @@ export function WorkspaceSettingsPage({
   }
 
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <div>
-          <h1>{workspace ? t('Edit {name}', { name: workspace.name }) : t('Create workspace')}</h1>
-          <p>{t('Organize your applications by context.')}</p>
-        </div>
-      </div>
-      <div className="settings-grid workspace-settings">
-        <form className="settings-form" noValidate onSubmit={handleSubmit}>
+    <Page className="workspace-settings-page" title={workspace ? workspace.name : t('Create workspace')} description={t('Manage workspace details and connected accounts in one place.')} onBack={onBack} busy={busy}>
+      <div className="workspace-settings-content">
+        <form className="workspace-identity" noValidate onSubmit={handleSubmit}>
           <TextField
             label={t('Workspace name')}
             id="workspace-name"
@@ -74,70 +71,22 @@ export function WorkspaceSettingsPage({
             value={name}
             onChange={(event) => {
               setName(event.target.value);
-              onDirty(event.target.value !== (workspace?.name ?? ''));
+              onDirty(event.target.value !== (workspace?.name ?? '') || accountsDirty);
             }}
             required
             maxLength={48}
-            autoFocus
+            autoFocus={!workspace}
           />
           <div className="page-actions">
             <Button className="primary" type="submit" aria-busy={busy} disabled={busy}>
               {workspace ? t('Save workspace') : t('Create workspace')}
             </Button>
-            <Button variant="secondary" disabled={busy} onClick={onBack}>
-              {t('Cancel')}
-            </Button>
           </div>
         </form>
-        {workspace && (
-          <section className="settings-card">
-            <h2>{t('Workspace accounts')}</h2>
-            <p className="page-note">
-              {t(
-                'Sign in through the provider’s account page. Connected services use this workspace’s browser session, including Google sign-in where supported. Each workspace has its own session; passwords and cookies stay in Chromium.',
-              )}
-            </p>
-            <div className="page-actions">
-              <Button
-                variant="secondary"
-                className="secondary"
-                disabled={busy}
-                onClick={() => onAccount('google')}
-              >
-                {t('Manage Google accounts')}
-              </Button>
-              <Button
-                variant="secondary"
-                className="secondary"
-                disabled={busy}
-                onClick={() => onAccount('microsoft')}
-              >
-                {t('Manage Microsoft accounts')}
-              </Button>
-            </div>
-            <p className="page-note">
-              {t(
-                'The account page opens as a service in this workspace. The provider handles account selection and sign-out. Changing a service’s session keeps its previous login data on this device.',
-              )}
-            </p>
-            {data.apps
-              .filter((app) => app.workspaceId === workspace.id)
-              .map((app) => (
-                <label className="notification-toggle" key={app.id}>
-                  <input
-                    type="checkbox"
-                    checked={sharesWorkspace(app)}
-                    disabled={busy}
-                    onChange={(event) => onSession(app, event.target.checked)}
-                  />
-                  <span>
-                    {app.name} ·{' '}
-                    {sharesWorkspace(app) ? t('Workspace session') : t('Separate session')}
-                  </span>
-                </label>
-              ))}
-          </section>
-        )}
+        {workspace && accounts(dirty => {
+          setAccountsDirty(dirty);
+          onDirty(name !== workspace.name || dirty);
+        })}
         {workspace && (
           <section id="workspace-removal" className="settings-card danger-zone">
             <h2>{t('Remove workspace')}</h2>
@@ -147,40 +96,20 @@ export function WorkspaceSettingsPage({
               </p>
             ) : (
               <>
-                <p className="page-note">
-                  {t('Move its')} {count}
-                  {t(
-                    'application(s) to another workspace. Separate sessions are preserved; shared services use the destination workspace session.',
-                  )}
-                </p>
-                <label htmlFor="workspace-destination">{t('Move applications to')}</label>
-                <select
-                  id="workspace-destination"
-                  value={destination}
-                  onChange={(event) => setDestination(event.target.value)}
-                >
-                  <option value="">{t('Choose a destination…')}</option>
-                  {data.workspaces
-                    .filter((item) => item.id !== workspace.id)
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                </select>
-                <Button
-                  variant="danger-button"
-                  className="danger-button"
-                  disabled={busy || !destination}
-                  onClick={() => onRemove(destination)}
-                >
-                  {t('Transfer applications and remove workspace')}
-                </Button>
+                <p className="page-note">{t('Removing this workspace also removes its {count} services from Rokko.', { count })}</p>
+                <Button id="workspace-remove-button" variant="danger-button" disabled={busy || accountsLoading}
+                  onClick={() => setConfirmRemoval(true)}>{t('Remove workspace')}</Button>
               </>
             )}
           </section>
         )}
       </div>
-    </div>
+      {workspace && confirmRemoval && <AccountModal title={t('Remove workspace')} onCancel={() => { if (!busy) setConfirmRemoval(false); }}>
+        <h2>{t('Remove {name}?', { name: workspace.name })}</h2>
+        <p>{t('This removes the workspace and its {count} services from Rokko. Other workspaces and global services are kept.', { count })}</p>
+        <div className="page-actions"><Button variant="secondary" disabled={busy} onClick={() => setConfirmRemoval(false)}>{t('Cancel')}</Button>
+          <Button variant="danger-button" disabled={busy || accountsLoading} aria-busy={busy} onClick={onRemove}>{t('Remove workspace and services')}</Button></div>
+      </AccountModal>}
+    </Page>
   );
 }

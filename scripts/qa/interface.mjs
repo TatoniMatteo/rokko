@@ -40,7 +40,7 @@ try {
   await ui.activate('Aggiungi applicazione');
   await ui.activate('Servizio personalizzato');
   await ui.fill('#app-name', 'Discard this draft');
-  await ui.activate('Annulla');
+  await ui.activate('Indietro');
   await ui.activate('Esci senza salvare');
   await ui.activate('Servizio personalizzato');
   assert.equal(await ui.run('document.querySelector("#app-name").value'), '');
@@ -194,6 +194,13 @@ try {
   );
   result.keyboardDockNavigation = true;
   await ui.activate('Organize');
+  await ui.activate('Edit Second service');
+  await ui.activate('Remove application');
+  await ui.activate('Confirm removal');
+  await eventually(async () => (await ui.state()).data.apps.length === 1, 'remove app');
+  await ui.activate('Edit Ricerca');
+  await ui.select('#app-workspace', 'personal');
+  await ui.activate('Save changes');
   await ui.activate('Workspaces');
   await ui.activate('Edit workspace Ricerca e progettazione');
   await ui.fill('#workspace-name', 'Research');
@@ -204,16 +211,11 @@ try {
     'rename',
   );
   await ui.activate('Edit workspace Research');
-  await ui.select('#workspace-destination', 'personal');
-  await ui.activate('Transfer applications and remove workspace');
+  const preservedServices = (await ui.state()).data.apps.filter(app => app.workspaceId !== workspaceId);
+  await ui.activate('Remove workspace');
+  await ui.activate('Remove workspace and services');
   await eventually(async () => (await ui.state()).data.workspaces.length === 1, 'remove workspace');
-  assert.ok((await ui.state()).data.apps.every((a) => a.workspaceId === 'personal'));
-  await ui.activate('Home');
-  await ui.activate('Organize');
-  await ui.activate('Edit Second service');
-  await ui.activate('Remove application');
-  await ui.activate('Confirm removal');
-  await eventually(async () => (await ui.state()).data.apps.length === 1, 'remove app');
+  assert.deepEqual((await ui.state()).data.apps, preservedServices);
   result.keyboardEditAndRemove = true;
   const expected = (await ui.state()).preferences;
   await stop();

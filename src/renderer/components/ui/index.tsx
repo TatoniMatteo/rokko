@@ -16,3 +16,7 @@ export function TextField({ label, hint, error, id, className = '', ...props }: 
 export function Card({ children, className = '', ...props }: ComponentProps<'section'> & { children: ReactNode }) {
   return <section {...props} className={`ui-card ${className}`}>{children}</section>;
 }
+
+export function Switch({ checked, ...props }: Omit<ComponentProps<'input'>, 'type' | 'role' | 'aria-checked'>) {
+  return <input {...props} type="checkbox" role="switch" checked={checked} aria-checked={checked}/>;
+}

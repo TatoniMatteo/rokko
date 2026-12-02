@@ -1,6 +1,6 @@
 import type { AppData } from '../../shared/contracts/model';
 import type { HibernationRule, HibernationCondition } from '../../shared/hibernation/rules.mjs';
-import { Button, Card, TextField } from './ui';
+import { Switch, Button, Card, TextField } from './ui';
 import { useI18n } from '../preferences/i18n';
 export function HibernationRuleEditor({
   rule,
@@ -50,8 +50,7 @@ export function HibernationRuleEditor({
       <fieldset disabled={disabled} className="hibernation-fields">
         <legend>{t('Automatic rule')}</legend>
         <label className="notification-toggle">
-          <input
-            type="checkbox"
+          <Switch
             checked={rule.enabled}
             onChange={(event) => onChange({ ...rule, enabled: event.target.checked })}
           />
@@ -171,8 +170,7 @@ export function HibernationRuleEditor({
                   <legend>{t('Starting days')}</legend>
                   {[1, 2, 3, 4, 5, 6, 0].map((day) => (
                     <label key={day}>
-                      <input
-                        type="checkbox"
+                      <Switch
                         checked={condition.days.includes(day)}
                         onChange={(event) =>
                           patch(index, {

@@ -1,6 +1,7 @@
 import type { HibernationPolicy } from '../hibernation/rules.mjs';
 import type { AppData, WebApp } from '../contracts/model';
 export interface Preferences {
+  workspaceAccounts: import('../accounts/accounts.mjs').WorkspaceAccount[];
   hibernation:HibernationPolicy;
   version: 1; theme: 'light' | 'dark' | 'system'; seed: string; language: 'it' | 'en';
   split:{secondaryId:string|null;ratio:number}; mutedServices:string[];

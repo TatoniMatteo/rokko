@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import type { ReactNode } from 'react';
 import { Button } from '../components/ui';
 import { useI18n } from '../preferences/i18n';
@@ -37,12 +38,11 @@ export function ServiceControlsPage({
 }: ServiceControlsPageProps) {
   const t = useI18n();
   return (
-    <div className="settings-page configuration-page">
-      <h1>{name}</h1>
+    <Page className="configuration-page" title={name}>
       <section className="settings-card">
         <div className="page-actions">
           <Button variant="secondary" className="secondary" disabled={!canGoBack} onClick={onBack}>
-            {t('Go back')}
+            {t('Previous web page')}
           </Button>
           <Button
             variant="secondary"
@@ -50,7 +50,7 @@ export function ServiceControlsPage({
             disabled={!canGoForward}
             onClick={onForward}
           >
-            {t('Go forward')}
+            {t('Next web page')}
           </Button>
           <Button variant="secondary" className="secondary" onClick={onReload}>
             {t('Reload')}
@@ -79,6 +79,6 @@ export function ServiceControlsPage({
         </p>
       </section>
       {tools}
-    </div>
+    </Page>
   );
 }

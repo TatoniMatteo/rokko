@@ -1,4 +1,5 @@
-import { Button, TextField } from '../components/ui';
+import { Page } from '../components/Page';
+import { Switch, Button, TextField } from '../components/ui';
 import { useI18n } from '../preferences/i18n';
 import { useState } from 'react';
 import type { AppData, AppSnapshot } from '../../shared/contracts/model';
@@ -36,8 +37,7 @@ export function RamboxImportPage({ data, onImported }: { data: AppData; onImport
     } catch { setError(t("Import failed. Check names, HTTPS URLs, destinations and the 100-application limit. No partial import was saved.")); }
     finally { setBusy(false); }
   }
-  return <div className="settings-page configuration-page"><div className="page-heading"><div>
-    <h1>{t("Import from Rambox")}</h1><p>{t("Bring your applications over. Your accounts stay in Rambox.")}</p></div></div>
+  return <Page className="configuration-page" title={t("Import from Rambox")} description={t("Bring your applications over. Your accounts stay in Rambox.")}>
     {imported !== null && <section className="settings-card" role="status"><h2>{t(imported === 1 ? '{count} application imported' : '{count} applications imported', { count: imported })}</h2>
       <p>{t("Open each service when you are ready and sign in. Notifications require a new permission.")}</p>
       <p className="page-note">{t("Nothing was opened automatically. Repeating the import creates additional accounts.")}</p></section>}
@@ -79,7 +79,7 @@ export function RamboxImportPage({ data, onImported }: { data: AppData; onImport
           onClick={() => setRows(current => current.map(row => ({ ...row, selected: false })))}>{t("Select none")}</button></div>
     </section><form className="settings-form import-preview" onSubmit={e => { e.preventDefault(); void apply(); }}>
       {rows.map((row, index) => <section className="settings-card import-row" key={row.sourceId}>
-        <div className="import-row-header"><label className="notification-toggle" aria-label={row.name || t('service')}><input type="checkbox" checked={row.selected} disabled={busy}
+        <div className="import-row-header"><label className="notification-toggle" htmlFor={`import-selected-${index}`} aria-label={row.name || t('service')}><Switch id={`import-selected-${index}`} checked={row.selected} disabled={busy}
           onChange={e => patch(index, { selected: e.target.checked })}/><span><strong>{row.name || t('service')}</strong><small>{row.url}</small></span></label>
           <div><label htmlFor={`import-workspace-${index}`}>{t("Workspace")}</label><select id={`import-workspace-${index}`} value={row.destination}
             required={row.selected} disabled={busy || !row.selected} onChange={e => patch(index, { destination: e.target.value })}>{options}</select></div>
@@ -96,5 +96,5 @@ export function RamboxImportPage({ data, onImported }: { data: AppData; onImport
         {busy ? t("Importing") : t(selected.length === 1 ? 'Import {count} application' : 'Import {count} applications', { count: selected.length })}</Button>
         <Button variant="secondary" type="button" className="secondary" disabled={busy} onClick={() => { setRows([]); setLoaded(false); }}>{t("Cancel import")}</Button></div>
     </form></>}
-  </div>;
+  </Page>;
 }

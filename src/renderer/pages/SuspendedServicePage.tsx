@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import type { SuspensionReason } from '../../shared/hibernation/rules.mjs';
 import { suspensionLabel } from '../preferences/service-status';
 import { Button } from '../components/ui';
@@ -5,8 +6,7 @@ import { useI18n } from '../preferences/i18n';
 export function SuspendedServicePage({ onResume, busy,reason }: { onResume: () => void; busy: boolean;reason?:SuspensionReason }) {
   const t = useI18n();
   return (
-    <div className="settings-page configuration-page">
-      <h1>{t('Service suspended')}</h1>
+    <Page className="configuration-page" title={t('Service suspended')}>
       <section className="settings-card">
         <p role="status">{suspensionLabel(reason,t)}</p>
         <p>
@@ -18,6 +18,6 @@ export function SuspendedServicePage({ onResume, busy,reason }: { onResume: () =
           {t('Resume service')}
         </Button>
       </section>
-    </div>
+    </Page>
   );
 }

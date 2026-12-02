@@ -78,3 +78,22 @@ regola per workspace, riattivazione all'apertura, sospensione manuale indipenden
 reale di inattività di un minuto configurato dalla pagina del singolo servizio, regole
 avanzate con ambito fisso, assenza di badge sui servizi attivi e persistenza al riavvio.
 Non simula chiamate reali dei provider né certifica Web Push; la sospensione pausa le notifiche.
+
+## Account e reset dei workspace
+
+`pnpm qa:accounts --executable node_modules/electron/dist/electron` prova le API reali
+con un profilo isolato e pagine HTTPS sintetiche: verifica automatica Google con risposta
+ListAccounts simulata solo nell’entry QA, rifiuto di email diversa, annullamento senza righe,
+popup di aggiunta e tabella integrata nelle impostazioni del workspace, switch visibilità da tastiera,
+conservazione del draft del nome dopo annullamento del popup, rilevamento idempotente di login precedenti al registro,
+registro invariato in caso di verifica fallita, più identità dello stesso provider,
+riuso della finestra provider senza aggiunte di servizi, eliminazione workspace con i suoi servizi,
+chiusura finestre provider su reset/rimozione e conservazione del draft nella gestione, rifiuto del workspace errato, persistenza al riavvio e reset
+dei cookie della sola partizione selezionata. Verifica che sessioni di un altro workspace,
+servizi privati e globali rimangano intatte e che dimenticare un riferimento non esegua logout.
+La CI esegue il probe su X11 con il runtime dichiarato. Non usa account reali e non certifica
+login o selettori Google/Microsoft. Non eseguirlo contro un profilo personale.
+
+Il probe profilo copre anche navigazione OAuth su un IdP HTTPS sintetico, continuazione
+JavaScript dopo redirect server, callback senza banner, popup interno con browserContext
+condiviso e scelta esterna per link/popup verso un altro sito. Non certifica login reali.

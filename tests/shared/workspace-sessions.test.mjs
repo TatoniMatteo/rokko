@@ -31,8 +31,9 @@ test('workspace sharing is explicit', () => {
 });
 test('workspace removal preserves globals', () => {
   const data = state();data.apps[0].partition = workspacePartition('a');
-  const next = removeWorkspace(data, 'a', 'b');
-  assert.equal(next.apps.find(a => a.id === 'one').partition, workspacePartition('b'));
+  const next = removeWorkspace(data, 'a');
+  assert.equal(next.apps.some(a => a.workspaceId === 'a'), false);
+  assert.deepEqual(next.apps.find(a => a.id === 'two'), data.apps[2]);
   assert.deepEqual(next.apps.find(a => a.id === 'global'), data.apps[1]);
 });
 test('global shortcuts follow sidebar order', () => {

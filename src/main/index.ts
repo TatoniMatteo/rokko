@@ -1,3 +1,7 @@
+import { isInternalNavigation } from '../shared/apps/navigation.mjs';
+import { beginGoogleSignIn, canonicalGoogleEmail, readGoogleAccounts, mergeGoogleAccounts } from './accounts/google-session.mjs';
+import { accountInput, workspaceSessionServices } from '../shared/accounts/accounts.mjs';
+import { resetWorkspaceSession } from './accounts/reset-session.mjs';
 import { Hibernation } from './lifecycle/hibernation.mjs';
 import { hibernatesAtStartup } from '../shared/hibernation/rules.mjs';
 import { splitBounds } from './lifecycle/split-bounds.mjs';
@@ -24,7 +28,7 @@ import { appInput, updateApp, renameWorkspace, removeWorkspace, reorderApp } fro
 import { normalizeHttpsUrl, validTitle, validBounds } from '../shared/security/validation.mjs';
 import { stopServiceWorkers } from './lifecycle/worker-lifecycle.mjs';
 import { PersistentNotifications } from './notifications/persistent-notifications';
-import { sharesWorkspace, servicePartition } from '../shared/apps/sessions.mjs';
+import { sharesWorkspace, servicePartition, workspacePartition } from '../shared/apps/sessions.mjs';
 import { shortcutTarget } from './navigation/shortcuts.mjs';
 import { serviceUserAgent } from './navigation/user-agent.mjs';
 import { contextMenuItems } from './navigation/context-menu.mjs';
@@ -36,7 +40,7 @@ import { validatePreferences, dockApps, moveApp, languageList } from '../shared/
 
 const primaryInstance = app.requestSingleInstanceLock();
 if (!primaryInstance) app.quit();
-if (process.platform === 'linux') app.setDesktopName('rokko.desktop');
+if (process.platform === 'linux') app.setDesktopName('dev.rokko.desktop');
 
 const profileDirectory = app.getPath('userData');
 const diagnostics = new LocalLog(profileDirectory);
@@ -79,6 +83,10 @@ const closingSessions = new WeakMap<Electron.Session,Promise<void>>();
 app.on('second-instance', () => restoreWindow(win));
 app.on('activate', () => restoreWindow(win));
 const views = new Map<string, WebContentsView>();
+const workspaceSessionWindows = new Map<string, Map<string, BrowserWindow>>();
+const accountRefreshes = new Map<string, Promise<AppSnapshot>>();
+const resettingWorkspaces = new Set<string>();
+const accountLogins = new Map<string, ReturnType<typeof beginGoogleSignIn>>();
 const suspended = new Set<string>();
 let hibernation: Hibernation | undefined;
 const appStates = new Map<string, AppLoadState>();
@@ -144,7 +152,11 @@ function scheduleContext(): void {
     catch { profileNotices = ['Could not save the last workspace. Your services are unchanged.']; shellView?.webContents.send('rokko:snapshot-changed', snapshot()); }
   }, 150);
 }
-function isSuspended(id:string):boolean {return suspended.has(id)||Boolean(hibernation?.has(id));}
+function isSuspended(id: string): boolean {
+  const service = data.apps.find(service => service.id === id);
+  return suspended.has(id) || Boolean(hibernation?.has(id)) || Boolean(service &&
+    [...resettingWorkspaces].some(workspaceId => service.partition === workspacePartition(workspaceId)));
+}
 function lifecycle():import('../shared/contracts/model').ServiceLifecycle {
   return {lifecycleRevision,loadedIds:[...views.keys()],suspendedIds:[...new Set([...suspended,...Object.keys(hibernation?.reasons()??{})])],
     suspensionReasons:{...hibernation?.reasons(),...Object.fromEntries([...suspended].map(id=>[id,{kind:'manual' as const}]))}};
@@ -273,56 +285,51 @@ function ensureView(appInfo: WebApp): WebContentsView {
     remote.on('did-navigate-in-page', (_event, url, mainFrame) => {
       if (mainFrame) report(appStates.get(appInfo.id)?.status ?? 'ready', url, appStates.get(appInfo.id)?.error);
     });
-    remote.setWindowOpenHandler(({ url }) => {
-      const service = data.apps.find(item => item.id === appInfo.id);
-      const accountPopup = !url || url === 'about:blank' || (isSafeHttpsUrl(url) &&
-        ['accounts.google.com', 'login.microsoftonline.com', 'login.live.com'].includes(new URL(url).hostname));
-      if (service && sharesWorkspace(service) && accountPopup && (accountWindows.get(service.id)?.size ?? 0) < 2) {
-        return { action: 'allow', overrideBrowserWindowOptions: { parent: win ?? undefined, fullscreenable: false,
-          webPreferences: { session: partitionSession, nodeIntegration: false, contextIsolation: true, sandbox: true } } };
-      }
-      void externalFromService(remote,url);
-      return { action: 'deny' };
-    });
-    remote.on('did-create-window', child => {
-      const children = accountWindows.get(appInfo.id) ?? new Set<Electron.BrowserWindow>();
-      accountWindows.set(appInfo.id, children); children.add(child);
-      const showOrigin = (): void => child.setTitle(`Rokko · ${notificationOrigin(child.webContents.getURL()) ?? (preferences.language === 'it' ? 'Accedi' : 'Sign in')}`);
-      child.on('page-title-updated', event => { event.preventDefault(); showOrigin(); });
-      child.webContents.on('did-navigate', showOrigin);
-      showOrigin();
-      child.once('closed', () => { children.delete(child); if (!children.size) accountWindows.delete(appInfo.id); });
-      child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-      child.webContents.on('will-navigate', (request, url) => { if (!isSafeHttpsUrl(url)) request.preventDefault(); });
-      child.webContents.on('will-redirect', (request, url) => { if (!isSafeHttpsUrl(url)) request.preventDefault(); });
-    });
+    const internal = (contents: Electron.WebContents, url: string, redirect = false): boolean =>
+      isInternalNavigation({ serviceUrl: appInfo.url, currentUrl: contents.getURL(), targetUrl: url, redirect });
+    function configurePopups(contents: Electron.WebContents): void {
+      contents.setWindowOpenHandler(({ url }) => {
+        if (!url || url === 'about:blank' || internal(contents, url)) {
+          if ((accountWindows.get(appInfo.id)?.size ?? 0) < 2) {
+            return { action: 'allow', overrideBrowserWindowOptions: { parent: win ?? undefined, fullscreenable: false,
+              webPreferences: { session: partitionSession, nodeIntegration: false, contextIsolation: true, sandbox: true } } };
+          }
+        } else void externalFromService(remote, url, BrowserWindow.fromWebContents(contents) ?? undefined);
+        return { action: 'deny' };
+      });
+      contents.on('did-create-window', child => {
+        const children = accountWindows.get(appInfo.id) ?? new Set<Electron.BrowserWindow>();
+        accountWindows.set(appInfo.id, children); children.add(child);
+        const showOrigin = (): void => child.setTitle(`Rokko · ${notificationOrigin(child.webContents.getURL()) ?? (preferences.language === 'it' ? 'Accedi' : 'Sign in')}`);
+        child.on('page-title-updated', event => { event.preventDefault(); showOrigin(); });
+        child.webContents.on('did-navigate', showOrigin);
+        showOrigin();
+        child.once('closed', () => { children.delete(child); if (!children.size) accountWindows.delete(appInfo.id); });
+        configurePopups(child.webContents);
+        child.webContents.on('will-navigate', (event, url) => {
+          if (internal(child.webContents, url)) return;
+          event.preventDefault();
+          void externalFromService(remote, url, child);
+        });
+        child.webContents.on('will-redirect', (event, url) => {
+          if (internal(child.webContents, url, true)) return;
+          event.preventDefault();
+          void externalFromService(remote, url, child);
+        });
+      });
+    }
+    configurePopups(remote);
     remote.on('will-navigate', (event, url) => {
-      let sameOrigin = false;
-      try {
-        sameOrigin = new URL(url).origin === new URL(appInfo.url).origin;
-      } catch {
-        // Non-URL navigations are handled by externalLink below.
-      }
-      if (!sameOrigin) {
-        event.preventDefault();
-        if (externalLink(url)) void externalFromService(remote,url);
-        else report('failed', appInfo.url, 'blocked');
-      }
+      if (internal(remote, url)) return;
+      event.preventDefault();
+      if (externalLink(url)) void externalFromService(remote, url);
+      else report('failed', appInfo.url, 'blocked');
     });
     remote.on('will-redirect', (event, url) => {
-      // Keep HTTPS redirect chains, including authentication, in this service view.
-      if (isSafeHttpsUrl(url)) return;
-      let sameOrigin = false;
-      try {
-        sameOrigin = new URL(url).origin === new URL(appInfo.url).origin;
-      } catch {
-        // Non-URL navigations are handled by externalLink below.
-      }
-      if (!sameOrigin) {
-        event.preventDefault();
-        if (externalLink(url)) void externalFromService(remote,url);
-        else report('failed', appInfo.url, 'blocked');
-      }
+      if (internal(remote, url, true)) return;
+      event.preventDefault();
+      if (externalLink(url)) void externalFromService(remote, url);
+      else report('failed', appInfo.url, 'blocked');
     });
     void (async()=>{
       while(closingSessions.has(partitionSession))await closingSessions.get(partitionSession)?.catch(()=>{});
@@ -364,6 +371,7 @@ function redrawView(): void {
   if (focused && win.contentView.children.includes(focused)) focused.webContents.focus();
 }
 const externalPrompts = new Map<Electron.WebContents, ExternalLinkRequest>();
+const externalPromptWindows = new Map<Electron.WebContents, BrowserWindow>();
 function pendingExternalLinks(): ExternalLinkRequest[] { return [...externalPrompts.values()]; }
 function publishExternalLinks(): void {
   if (shellView && !shellView.webContents.isDestroyed()) {
@@ -410,7 +418,7 @@ function openDedicatedLinkWindow(serviceId: string, url: string): void {
     if (!browser.isDestroyed()) browser.show();
   });
 }
-async function externalFromService(contents:Electron.WebContents,url:string):Promise<void> {
+async function externalFromService(contents:Electron.WebContents,url:string,source?:BrowserWindow):Promise<void> {
   const destination=externalLink(url);
   if(!destination||shutdown||contents.isDestroyed()||externalPrompts.has(contents))return;
   const service = [...views].find(([, view]) => view.webContents === contents);
@@ -424,6 +432,10 @@ async function externalFromService(contents:Electron.WebContents,url:string):Pro
     canOpenInApp: isSafeHttpsUrl(destination.url),
   });
   if (externalPrompts.size === 1) detachViews();
+  if (source && !source.isDestroyed()) {
+    externalPromptWindows.set(contents, source);
+    source.hide(); restoreWindow(win);
+  }
   publishExternalLinks();
 }
 function isSafeHttpsUrl(url: string): boolean {
@@ -455,6 +467,7 @@ async function disposeView(id: string): Promise<void> {
   for (const [contents, request] of externalPrompts) {
     if (request.appId !== id) continue;
     externalPrompts.delete(contents);
+    externalPromptWindows.delete(contents);
     removedPrompt = true;
   }
   if (removedPrompt) {
@@ -539,6 +552,34 @@ function loadServiceIcon(site: string, hints: string[] = []): Promise<string | n
   serviceIcons.set(origin, result);
   return result;
 }
+function closeWorkspaceSessionWindows(id: string): void {
+  for (const popup of workspaceSessionWindows.get(id)?.values() ?? []) popup.destroy();
+  workspaceSessionWindows.delete(id);
+}
+function openWorkspaceSessionWindow(id: string, provider: string, url: string): BrowserWindow {
+  const existing = workspaceSessionWindows.get(id)?.get(url);
+  if (existing && !existing.isDestroyed()) { restoreWindow(existing); return existing; }
+  const owner = session.fromPartition(workspacePartition(id));
+  if (!permissionSessions.has(owner)) {
+    owner.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+    owner.setPermissionCheckHandler(() => false);
+  }
+  const popup = new BrowserWindow({ width: 580, height: 760, parent: win ?? undefined, icon: appIcon,
+    webPreferences: { partition: workspacePartition(id), nodeIntegration: false, contextIsolation: true, sandbox: true } });
+  const windows = workspaceSessionWindows.get(id) ?? new Map<string, BrowserWindow>();
+  workspaceSessionWindows.set(id, windows); windows.set(url, popup);
+  popup.once('closed', () => { windows.delete(url); if (!windows.size) workspaceSessionWindows.delete(id); });
+  popup.setMenuBarVisibility(false);
+  const title = `${provider} · ${data.workspaces.find(workspace => workspace.id === id)?.name ?? 'Rokko'}`;
+  popup.setTitle(title);
+  popup.webContents.on('page-title-updated', event => { event.preventDefault(); popup.setTitle(title); });
+  const guard = (event: Electron.Event, destination: string) => { if (!isSafeHttpsUrl(destination)) event.preventDefault(); };
+  popup.webContents.on('will-navigate', guard);
+  popup.webContents.on('will-redirect', guard);
+  popup.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  void popup.loadURL(url).catch(() => {});
+  return popup;
+}
 function registerIpc(): void {
   ipcMain.handle('rokko:split', (event,id:unknown,ratio:unknown) => {
     requireShell(event);
@@ -613,9 +654,10 @@ function registerIpc(): void {
     const next = validatePreferences(input);
     const ids = new Set(['global', ...data.workspaces.map(w => w.id)]);
     const serviceIds=new Set(data.apps.map(service=>service.id)), workspaceIds=new Set(data.workspaces.map(workspace=>workspace.id));
+    if(next.workspaceAccounts.some(account=>!workspaceIds.has(account.workspaceId)))throw new Error('Unknown workspace');
     if(next.hibernation.excludedServiceIds.some(id=>!serviceIds.has(id))||next.hibernation.rules.some(rule=>rule.scope.kind!=='all'&&!(rule.scope.kind==='service'?serviceIds:workspaceIds).has(rule.scope.id)))throw new Error('Invalid hibernation rules.');
     if ([...next.cardOrder, ...next.hiddenWorkspaces].some(id => !ids.has(id))) throw new Error('Invalid layout');
-    savePreferences(next);
+    savePreferences({ ...next, workspaceAccounts: preferences.workspaceAccounts });
     tray?.refresh();
     if (!dockApps(data, preferences).some(a => a.id === activeAppId)) activeAppId = null;
     redrawView(); return snapshot();
@@ -727,6 +769,105 @@ function registerIpc(): void {
     }
     return setActive(id);
   });
+  function requireWorkspace(id: unknown): string {
+    if (typeof id !== 'string' || !data.workspaces.some(workspace => workspace.id === id)) {
+      throw new Error('Unknown workspace');
+    }
+    if (resettingWorkspaces.has(id)) throw new Error('Workspace session reset is in progress.');
+    if (accountRefreshes.has(id)) throw new Error('Account discovery is in progress.');
+    if (accountLogins.has(id)) throw new Error('An account sign-in is already in progress.');
+    return id;
+  }
+  ipcMain.handle('rokko:account-refresh', (event, workspaceId: unknown) => {
+    requireShell(event);
+    if (typeof workspaceId === 'string' && accountRefreshes.has(workspaceId)) return accountRefreshes.get(workspaceId);
+    const id = requireWorkspace(workspaceId);
+    const refresh = (async () => {
+      try {
+        const identities = await readGoogleAccounts(session.fromPartition(workspacePartition(id)), new AbortController().signal);
+        if (shutdown || !data.workspaces.some(workspace => workspace.id === id)) throw new Error('Unknown workspace');
+        savePreferences({ ...preferences, workspaceAccounts: mergeGoogleAccounts(preferences.workspaceAccounts, id, identities, Date.now(), randomUUID) });
+        return snapshot();
+      } catch { throw new Error('Could not discover existing Google accounts. Existing sessions are unchanged. Reopen this page to retry.'); }
+      finally { accountRefreshes.delete(id); }
+    })();
+    accountRefreshes.set(id, refresh);
+    return refresh;
+  });
+  ipcMain.handle('rokko:account-add', async (event, workspaceId: unknown, input: unknown) => {
+    requireShell(event);
+    const id = requireWorkspace(workspaceId);
+    const fields = accountInput(input);
+    if (fields.provider !== 'google') throw new Error('Automatic sign-in verification is not available for this provider yet.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.username)) throw new Error('Enter the Google email you want to connect.');
+    if (preferences.workspaceAccounts.length >= 300) throw new Error('Maximum number of accounts reached.');
+    const owner = session.fromPartition(workspacePartition(id));
+    const login = beginGoogleSignIn({ owner, email: fields.username,
+      openWindow: () => openWorkspaceSessionWindow(id, 'Google', 'https://accounts.google.com/AddSession') });
+    accountLogins.set(id, login);
+    try {
+      const identity = await login.result;
+      if (shutdown || !data.workspaces.some(workspace => workspace.id === id)) throw new Error('Unknown workspace');
+      const existing = preferences.workspaceAccounts.find(account => account.workspaceId === id && account.provider === 'google' &&
+        (account.providerId === identity.id || canonicalGoogleEmail(account.username) === canonicalGoogleEmail(identity.email)));
+      const now = Date.now();
+      const account = { ...fields, username: identity.email, id: existing?.id ?? randomUUID(), workspaceId: id,
+        providerId: identity.id, verifiedAt: now, createdAt: existing?.createdAt ?? now, lastOpenedAt: now };
+      savePreferences({ ...preferences, workspaceAccounts: existing
+        ? preferences.workspaceAccounts.map(item => item.id === existing.id ? account : item)
+        : [...preferences.workspaceAccounts, account] });
+      return snapshot();
+    } finally { accountLogins.delete(id); }
+  });
+  ipcMain.handle('rokko:account-login-cancel', (event, id: unknown) => {
+    requireShell(event);
+    if (typeof id !== 'string' || !data.workspaces.some(workspace => workspace.id === id)) throw new Error('Unknown workspace');
+    accountLogins.get(id)?.cancel();
+  });
+  ipcMain.handle('rokko:account-login-check', (event, id: unknown) => {
+    requireShell(event);
+    if (typeof id !== 'string' || !data.workspaces.some(workspace => workspace.id === id)) throw new Error('Unknown workspace');
+    accountLogins.get(id)?.check();
+  });
+  ipcMain.handle('rokko:account-forget', (event, workspaceId: unknown, accountId: unknown) => {
+    requireShell(event);
+    const id = requireWorkspace(workspaceId);
+    if (!preferences.workspaceAccounts.some(account => account.id === accountId && account.workspaceId === id)) {
+      throw new Error('Unknown workspace account.');
+    }
+    savePreferences({ ...preferences, workspaceAccounts: preferences.workspaceAccounts.filter(account =>
+      account.id !== accountId || account.workspaceId !== id) });
+    return snapshot();
+  });
+  ipcMain.handle('rokko:account-open', (event, workspaceId: unknown, accountId: unknown) => {
+    requireShell(event);
+    const id = requireWorkspace(workspaceId);
+    const account = preferences.workspaceAccounts.find(account => account.id === accountId && account.workspaceId === id);
+    if (!account) throw new Error('Unknown workspace account.');
+    openWorkspaceSessionWindow(id, new URL(account.url).hostname, account.url);
+    savePreferences({ ...preferences, workspaceAccounts: preferences.workspaceAccounts.map(item => item.id === account.id
+      ? { ...item, lastOpenedAt: Math.max(Date.now(), item.createdAt) } : item) });
+    return snapshot();
+  });
+  ipcMain.handle('rokko:workspace-session-reset', async (event, workspaceId: unknown) => {
+    requireShell(event);
+    const id = requireWorkspace(workspaceId);
+    workspaceSessionServices(data, id);
+    resettingWorkspaces.add(id);
+    try {
+      closeWorkspaceSessionWindows(id);
+      await resetWorkspaceSession(data, id, { closeService: closeView, getSession: partition => session.fromPartition(partition) });
+      savePreferences({ ...preferences, workspaceAccounts: preferences.workspaceAccounts.map(account =>
+        account.workspaceId === id ? { ...account, verifiedAt: null } : account) });
+    } catch {
+      throw new Error('Workspace reset was not completed. Some login data may already have been cleared. Try again.');
+    } finally {
+      resettingWorkspaces.delete(id);
+      syncNotificationViews();
+      redrawView();
+    }
+    return snapshot();
+  });
   ipcMain.handle('rokko:add-workspace', (event, name: unknown) => {
     requireShell(event);
     if (data.workspaces.length >= 30) throw new Error('Maximum number of workspaces reached');
@@ -772,11 +913,16 @@ function registerIpc(): void {
   ipcMain.handle('rokko:rename-workspace', (event, id: unknown, name: unknown) => {
     requireShell(event); return commitRegistry(renameWorkspace(data, id, name));
   });
-  ipcMain.handle('rokko:remove-workspace', (event, id: unknown, destination: unknown) => {
+  ipcMain.handle('rokko:remove-workspace', (event, id: unknown) => {
     requireShell(event);
-    const next = removeWorkspace(data, id, destination);
-    const changed = next.apps.filter(item => data.apps.find(old => old.id === item.id)?.partition !== item.partition);
-    return commitRegistry(next, changed.map(item => item.id));
+    const workspaceId = requireWorkspace(id);
+    const next = removeWorkspace(data, workspaceId);
+    const removed = data.apps.filter(item => item.workspaceId === workspaceId).map(item => item.id);
+    const saved = activeStore().saveConfiguration(next, { ...preferences,
+      workspaceAccounts: preferences.workspaceAccounts.filter(account => account.workspaceId !== id) });
+    data = saved.data; preferences = saved.preferences;
+    closeWorkspaceSessionWindows(workspaceId);
+    return commitRegistry(data, removed);
   });
   ipcMain.handle('rokko:reorder-app', (event, id: unknown, direction: unknown) => {
     requireShell(event); return commitRegistry(reorderApp(data, id, direction));
@@ -805,7 +951,8 @@ function registerIpc(): void {
   ipcMain.handle('rokko:service-icon', (event, input: unknown) => {
     requireShell(event);
     const url = normalizeHttpsUrl(input);
-    if (!data.apps.some(item => item.url === url) && !serviceCatalog.templates.some(item => item.url === url)) {
+    if (!data.apps.some(item => item.url === url) && !serviceCatalog.templates.some(item => item.url === url) &&
+        !preferences.workspaceAccounts.some(account => account.url === url)) {
       throw new Error('Unknown service');
     }
     return loadServiceIcon(url);
@@ -885,9 +1032,12 @@ function registerIpc(): void {
     const pending = [...externalPrompts].find(([, request]) => request.id === id);
     if (!pending) return;
     const [contents, request] = pending;
+    const source = externalPromptWindows.get(contents);
+    externalPromptWindows.delete(contents);
     externalPrompts.delete(contents);
     publishExternalLinks();
     if (!externalPrompts.size) redrawView();
+    if (source && !source.isDestroyed()) restoreWindow(source);
     if (action === 'cancel') return;
     if (shutdown || contents.isDestroyed() ||
       ![...views.values()].some(view => view.webContents === contents)) return;
@@ -916,6 +1066,8 @@ async function createWindow(): Promise<void> {
   win.on('resize', resizeShell);
   win.on('focus',()=>hibernation?.request());
   win.on('closed', () => {
+    for (const login of accountLogins.values()) login.cancel();
+    for (const id of [...workspaceSessionWindows.keys()]) closeWorkspaceSessionWindows(id);
     for (const id of [...views.keys()]) void closeView(id).catch(() => { /* App shutdown closes all processes. */ });
     shellView?.webContents.close();
     dockTooltip?.webContents.close();

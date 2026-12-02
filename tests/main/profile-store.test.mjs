@@ -186,3 +186,18 @@ test('legacy export omits new view preferences', t => {
   const preferences=JSON.parse(readFileSync(join(exported,'rokko-preferences.json'),'utf8'));
   assert.equal(preferences.split,undefined);assert.equal(preferences.mutedServices,undefined);store.close();
 });
+
+test('workspace account register persists', t => {
+  const { directory } = fixture(t);
+  const store = new ProfileStore(directory);
+  const preferences = store.read().preferences;
+  const account = { id: 'account-one', workspaceId: 'work', username: 'one@example.com', provider: 'google',
+    url: 'https://accounts.google.com/', createdAt: 100, lastOpenedAt: 200 };
+  store.savePreferences({ ...preferences, workspaceAccounts: [account] });
+  assert.throws(() => store.savePreferences({ ...preferences, workspaceAccounts: [{ ...account, workspaceId: 'missing' }] }));
+  assert.deepEqual(store.read().preferences.workspaceAccounts, [account]);
+  store.close();
+  const reopened = new ProfileStore(directory);
+  assert.deepEqual(reopened.read().preferences.workspaceAccounts, [account]);
+  reopened.close();
+});

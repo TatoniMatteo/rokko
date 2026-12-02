@@ -1,7 +1,8 @@
+import { Page } from '../components/Page';
 import { useState } from 'react';
 import type { AppSnapshot } from '../../shared/contracts/model';
 import type { Configuration } from '../../shared/import/configuration.mjs';
-import { Button, Card } from '../components/ui';
+import { Switch, Button, Card } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
 export function ConfigurationPage({ onImported }: { onImported: (snapshot: AppSnapshot) => void }) {
   const t = useI18n();
@@ -22,15 +23,7 @@ export function ConfigurationPage({ onImported }: { onImported: (snapshot: AppSn
     }
   }
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t('Import and export')}</h1>
-          <p>
-            {t('Move services and workspaces without cookies, credentials or permission grants.')}
-          </p>
-        </div>
-      </div>
+    <Page className="configuration-page" title={t('Import and export')} description={t('Move services and workspaces without cookies, credentials or permission grants.')} busy={busy}>
       <div className="settings-grid">
         <Card>
           <h2>{t('Export configuration')}</h2>
@@ -95,8 +88,7 @@ export function ConfigurationPage({ onImported }: { onImported: (snapshot: AppSn
             <option value="copy">{t('Create additional copies')}</option>
           </select>
           <label className="notification-toggle">
-            <input
-              type="checkbox"
+            <Switch
               checked={appearance}
               disabled={busy}
               onChange={(e) => setAppearance(e.target.checked)}
@@ -139,6 +131,6 @@ export function ConfigurationPage({ onImported }: { onImported: (snapshot: AppSn
         </section>
       )}
       {status && <p role="status">{t(status)}</p>}
-    </div>
+    </Page>
   );
 }

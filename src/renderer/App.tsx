@@ -1,3 +1,5 @@
+import { PageNavigationContext } from './components/Page';
+import { WorkspaceAccountsPage } from './pages/WorkspaceAccountsPage';
 import { DocumentationPage } from './pages/DocumentationPage';
 import { mergeLifecycleSnapshot } from '../shared/apps/lifecycle.mjs';
 import { HibernationPage } from './pages/HibernationPage';
@@ -101,6 +103,7 @@ export function App() {
   const [dismissedNotices, setDismissedNotices] = useState('');
   const noticeKey = (snapshot.profileNotices ?? []).join('\n');
   const [busy, setBusy] = useState(false);
+  const [accountsRefreshing, setAccountsRefreshing] = useState(false);
   const [dirty, setDirty] = useState(false);
   const draftBaseline = useRef('');
   const navigationOrigin = useRef<HTMLElement | null>(null);
@@ -115,6 +118,16 @@ export function App() {
     (workspace) => workspace.id === editingWorkspaceId,
   );
   const savedPreferences = snapshot.preferences ?? defaultPreferences();
+  useEffect(() => {
+    if (page !== 'workspace' || !editingWorkspaceId) return;
+    let cancelled = false;
+    setAccountsRefreshing(true);
+    void window.rokko.refreshWorkspaceAccounts(editingWorkspaceId)
+      .then(value => { if (!cancelled) setSnapshot(value); })
+      .catch(error => { if (!cancelled) setError(errorMessage(error)); })
+      .finally(() => { if (!cancelled) setAccountsRefreshing(false); });
+    return () => { cancelled = true; setAccountsRefreshing(false); };
+  }, [page, editingWorkspaceId, setSnapshot]);
   const [preferencesDraft, setPreferencesDraft] = useState<Preferences | null>(null);
   const preferences = page === 'settings' && preferencesDraft ? preferencesDraft : savedPreferences;
   useEffect(() => {
@@ -230,7 +243,7 @@ export function App() {
     });
   }
   function openQuickSwitch() {
-    if (page === 'quick') return;
+    if (page === 'quick' || document.querySelector('.account-modal[open]')) return;
     requestNavigation(() => {
       quickReturn.current = page;
       quickOrigin.current = document.activeElement as HTMLElement | null;
@@ -384,31 +397,7 @@ export function App() {
       setError(errorMessage(error));
     }
   }
-  function openWorkspaceAccount(provider: 'google' | 'microsoft') {
-    requestNavigation(() => {
-      if (editingWorkspaceId)
-        void run(async () => {
-          const url =
-            provider === 'google'
-              ? 'https://accounts.google.com/'
-              : 'https://account.microsoft.com/';
-          const existing = snapshot.data.apps.find(
-            (app) =>
-              app.workspaceId === editingWorkspaceId && app.url === url && sharesWorkspace(app),
-          );
-          if (existing) {
-            await window.rokko.selectWorkspace(editingWorkspaceId);
-            return window.rokko.selectApp(existing.id);
-          }
-          return window.rokko.addApp({
-            name: provider === 'google' ? 'Google accounts' : 'Microsoft accounts',
-            url,
-            workspaceId: editingWorkspaceId,
-            shareWorkspaceSession: true,
-          });
-        }, 'home');
-    });
-  }
+
 
   if (snapshot.recovery)
     return (
@@ -420,8 +409,7 @@ export function App() {
         <ThemedTooltip />
         <div className="app-shell">
           <main className="work-area">
-            <div className="web-content" ref={contentRef}>
-
+              <div className="web-content" ref={contentRef}>
               <RecoveryPage
                 recovery={snapshot.recovery}
                 busy={busy}
@@ -498,34 +486,6 @@ export function App() {
               </Button>
             </section>
           )}
-          {page !== 'home' && page !== 'dashboard' && (
-            <div className="page-back">
-              <button
-                className="text-button"
-                onClick={() =>
-                  navigate(
-                    page === 'app'
-                      ? editingAppId
-                        ? editReturn
-                        : 'catalog'
-                      : page === 'workspace'
-                        ? editReturn
-                        : active
-                          ? 'home'
-                          : 'dashboard',
-                  )
-                }
-              >
-                {t(
-                  page === 'app' || page === 'workspace'
-                    ? 'Back'
-                    : active
-                      ? 'Back to application'
-                      : 'Home',
-                )}
-              </button>
-            </div>
-          )}
           {pendingNavigation && (
             <section className="inline-confirm" aria-labelledby="unsaved-title">
               <h2 id="unsaved-title">{t('Unsaved changes')}</h2>
@@ -570,6 +530,8 @@ export function App() {
           )}
           {page === 'home' && active && secondary && <SplitToolbar primary={active} secondary={secondary}
             onClose={()=>void run(()=>window.rokko.setSplit(null,savedPreferences.split.ratio))} />}
+          <PageNavigationContext value={{ disabled: busy, onBack: page === 'home' || page === 'dashboard' ? undefined : () =>
+            navigate(page === 'app' ? editingAppId ? editReturn : 'catalog' : page === 'workspace' ? editReturn : active ? 'home' : 'dashboard') }}>
           <div className="web-content" ref={contentRef}>
             {page === 'quick' && <QuickSwitchPage data={snapshot.data}
               onClose={closeQuickSwitch} onCommand={navigate}
@@ -755,6 +717,7 @@ export function App() {
               <WorkspaceSettingsPage
                 key={editingWorkspaceId ?? 'new'}
                 workspace={editingWorkspace}
+                accountsLoading={accountsRefreshing}
                 data={snapshot.data}
                 removalRequested={removalRequested}
                 busy={busy}
@@ -769,29 +732,25 @@ export function App() {
                     editReturn,
                   )
                 }
-                onSession={(app, shared) =>
-                  void run(() =>
-                    window.rokko.updateApp(app.id, {
-                      name: app.name,
-                      url: app.url,
-                      workspaceId: app.workspaceId,
-                      icon: app.icon,
-                      notificationOrigin: app.notificationOrigin,
-                      shareWorkspaceSession: shared,
-                    }),
-                  )
-                }
-                onAccount={openWorkspaceAccount}
-                onRemove={(destination) => {
+                accounts={onAccountsDirty => editingWorkspace ? (
+                  <WorkspaceAccountsPage key={editingWorkspace.id} workspace={editingWorkspace} data={snapshot.data}
+                    accounts={savedPreferences.workspaceAccounts} busy={busy || accountsRefreshing} onDirty={onAccountsDirty}
+                    onAdd={async input => { setBusy(true); try { setSnapshot(await window.rokko.addWorkspaceAccount(editingWorkspace.id, input)); return true; } finally { setBusy(false); } }}
+                    onOpen={id => { void run(() => window.rokko.openWorkspaceAccount(editingWorkspace.id, id)); }}
+                    onForget={async id => { setBusy(true); try { setSnapshot(await window.rokko.forgetWorkspaceAccount(editingWorkspace.id, id)); return true; } finally { setBusy(false); } }}
+                    onReset={async () => { setBusy(true); try { setSnapshot(await window.rokko.resetWorkspaceSession(editingWorkspace.id)); return true; } finally { setBusy(false); } }} />
+                ) : null}
+                onRemove={() => {
                   if (editingWorkspaceId)
                     void run(
-                      () => window.rokko.removeWorkspace(editingWorkspaceId, destination),
+                      () => window.rokko.removeWorkspace(editingWorkspaceId),
                       editReturn,
                     );
                 }}
               />
             )}
           </div>
+          </PageNavigationContext>
           {externalLinkRequests[0] && (
             <ExternalLinkDialog
               key={externalLinkRequests[0].id}

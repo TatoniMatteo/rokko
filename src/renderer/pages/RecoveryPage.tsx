@@ -1,3 +1,4 @@
+import { Page } from '../components/Page';
 import logo from '../../../assets/brand/rokko-dark-icon.png';
 import { useState } from 'react';
 import type { ProfileRecovery } from '../../shared/contracts/model';
@@ -18,14 +19,7 @@ export function RecoveryPage({
   const t = useI18n();
   const [confirmNew, setConfirmNew] = useState(false);
   return (
-    <div className="settings-page configuration-page">
-      <div className="page-heading">
-        <img className="dashboard-logo" src={logo} alt="Rokko" />
-        <div>
-          <h1>{t('Recover your configuration')}</h1>
-          <p>{t('Your browser accounts and sessions have not been deleted.')}</p>
-        </div>
-      </div>
+    <Page className="configuration-page" title={t('Recover your configuration')} description={t('Your browser accounts and sessions have not been deleted.')} busy={busy} eyebrow={<img className="dashboard-logo" src={logo} alt="Rokko" />}>
       <Card>
         {recovery.kind === 'future' ? (
           <>
@@ -83,6 +77,6 @@ export function RecoveryPage({
           </p>
         )}
       </Card>
-    </div>
+    </Page>
   );
 }
