@@ -319,7 +319,7 @@ try {
   await eventually(async () => (await ui.state()).externalLinkRequests.length === 0, 'link cancelled');
   await evaluate(
     secondPage.session,
-    `window.open('https://accounts.google.com:${server.address().port}/oauth');void 0`,
+    `window.open('https://accounts.google.com:${server.address().port}/oauth?client_id=fixture&response_type=code&redirect_uri=${encodeURIComponent(origin + '/second')}');void 0`,
   );
   await eventually(
     async () =>

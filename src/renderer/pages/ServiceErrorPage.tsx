@@ -12,7 +12,7 @@ interface ServiceErrorPageProps {
 export function ServiceErrorPage({ failure, onRetry, onBrowser, onEdit }: ServiceErrorPageProps) {
   const t = useI18n();
   return (
-    <Page className="configuration-page" title={t(failure.title)} description={t(failure.message)} role="alert">
+    <Page className="configuration-page service-error" title={t(failure.title)} description={t(failure.message)} role="alert">
       <div className="page-actions">
         <Button className="primary" onClick={onRetry}>
           {t('Try again')}
