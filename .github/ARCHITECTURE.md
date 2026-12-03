@@ -246,3 +246,7 @@ una pagina autonoma. Annulla di form/dialog e cronologia web restano azioni dist
 
 Identità Linux: desktop ID dev.rokko.desktop e app_id Wayland dev.rokko allineati tramite app.setDesktopName; installer locale usa lo stesso ID.
 Le dipendenze di build tar, minimatch e cross-spawn sono fissate alle versioni corrette tramite overrides pnpm; audit senza avvisi il 2 dicembre 2026.
+
+Le call riconosciute (Meet, Zoom, Teams, Webex) hanno precedenza sulla classificazione
+interna e aprono il browser esterno. I link di autenticazione che richiedono window.open
+sono caricati nella vista originale del servizio; non creano un popup.

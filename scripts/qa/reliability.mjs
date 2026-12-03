@@ -327,10 +327,9 @@ try {
     'oauth popup',
   );
   const targets = (await client.send('Target.getTargets')).targetInfos;
-  assert.equal(
-    targets.find((t) => t.url.includes('/oauth')).browserContextId,
-    targets.find((t) => t.url === origin + '/second').browserContextId,
-  );
+  assert.equal(targets.find((t) => t.url.includes('/oauth')).targetId, secondPage.id);
+  await evaluate(secondPage.session, `location.href=${JSON.stringify(origin + '/second')}`);
+  await eventually(async () => (await evaluate(secondPage.session, 'location.href')) === origin + '/second', 'return from login');
   result.popupPolicy = true;
   await evaluate(
     secondPage.session,
