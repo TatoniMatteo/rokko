@@ -1,7 +1,7 @@
 {
   "name": "rokko",
   "private": true,
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.8",
   "description": "Rokko \u2014 Linux-first local workspace for web apps",
   "main": "./out/main/index.js",
   "license": "GPL-3.0-or-later",
@@ -54,9 +54,9 @@
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
-    "oxlint": "1.94.0",
+    "oxlint": "1.95.0",
     "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "vite": "8.4.0"
   },
   "build": {
     "appId": "dev.rokko.desktop",
