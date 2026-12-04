@@ -1,0 +1,22 @@
+.ui-card,.settings-card {
+  min-width: 0;
+  padding: 1.5rem;
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: none;
+}
+.ui-card .ui-card,.settings-card .settings-card {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 1.5rem 0 0;
+  background: transparent;
+}
+.ui-card[data-padding=compact] {
+  padding: 1rem;
+}
+.ui-card[data-padding=none] {
+  padding: 0;
+}

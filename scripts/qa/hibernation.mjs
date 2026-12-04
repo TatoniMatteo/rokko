@@ -120,7 +120,8 @@ try {
   const badge = (id) =>
     ui.run(`document.querySelector('[data-app-id="${id}"]')?.dataset.serviceStatus`);
   async function showWorkspaces() {
-    await ui.activate('Impostazioni');
+    await ui.activate('Home');
+    await ui.heading('Il tuo spazio, a modo tuo.');
     await ui.activate('Organizza');
     await ui.activate('Workspace');
   }
@@ -174,11 +175,13 @@ try {
   );
   await eventually(() => badge(first.id).then((value) => value === 'running'), 'resumed badge');
   result.sessionsPreserved = true;
-  await ui.activate('Impostazioni');
-  await ui.activate('Ibernazione dei servizi');
-  await ui.heading('Ibernazione dei servizi');
+  await ui.activate('Home');
+  await ui.heading('Il tuo spazio, a modo tuo.');
+  await ui.activate('Organizza');
+  await ui.activate('Modifica First');
+  await ui.activate('Configura ibernazione');
+  await ui.heading('Ibernazione dei servizi · First');
   await ui.activate('Aggiungi regola automatica');
-  await ui.select('select[id^="scope-"]', `service:${first.id}`);
   await ui.select('.hibernation-condition select', 'outside-workspace');
   await ui.activate('Salva modifiche');
   await eventually(
@@ -206,8 +209,11 @@ try {
   result.perServiceAdvancedRules = true;
   await ui.run(`window.rokko.suspendService(${JSON.stringify(first.id)})`);
   assert.equal((await ui.state()).suspensionReasons[first.id].kind, 'manual');
-  await ui.activate('Impostazioni');
-  await ui.activate('Ibernazione dei servizi');
+  await ui.activate('Home');
+  await ui.heading('Il tuo spazio, a modo tuo.');
+  await ui.activate('Organizza');
+  await ui.activate('Modifica First');
+  await ui.activate('Configura ibernazione');
   await ui.activate('Rimuovi regola');
   await ui.activate('Salva modifiche');
   await eventually(
@@ -219,12 +225,14 @@ try {
   await ui.activate('Riprendi servizio');
   await fixture.ready(origin + '/First');
   result.manualIndependent = true;
-  await ui.activate('Impostazioni');
-  await ui.activate('Ibernazione dei servizi');
+  await ui.activate('Home');
+  await ui.heading('Il tuo spazio, a modo tuo.');
+  await ui.activate('Organizza');
+  await ui.activate('Modifica First');
+  await ui.activate('Configura ibernazione');
   await ui.activate('Aggiungi regola automatica');
-  await ui.select('select[id^="scope-"]', `service:${first.id}`);
   await ui.select('.hibernation-condition select', 'inactive');
-  await ui.fill('input[type=number]', '1');
+  await ui.fill('.hibernation-condition input[type=number]', '1');
   await ui.activate('Salva modifiche');
   await eventually(
     async () => (await ui.state()).preferences.hibernation.rules[0]?.conditions[0]?.minutes === 1,

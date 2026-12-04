@@ -16,7 +16,7 @@ export function CatalogPage({ onChoose }: { onChoose: (template?: ServiceTemplat
     service.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <Page className="" title={t('Add an application')} description={t('Choose a service or connect your own website.')}>
+    <Page className="catalog-page" title={t('Add an application')} description={t('Choose a service or connect your own website.')}>
       <TextField
         label={t('Search services')}
         id="catalog-search"

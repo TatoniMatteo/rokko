@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { guideSections, searchGuide } from '../../src/shared/documentation/guide.mjs';
-const guide = name => guideSections(readFileSync(new URL(`../../.github/${name}`, import.meta.url), 'utf8'));
+import { searchGuide } from '../../src/shared/documentation/guide.mjs';
+const guide = name => JSON.parse(readFileSync(new URL(`../../src/shared/documentation/${name}.json`, import.meta.url), 'utf8')).sections;
 test('guide topics match across languages', () => {
-  const it = guide('GUIDA-UTENTE.md'), en = guide('USER-GUIDE.md');
+  const it = guide('it'), en = guide('en');
   assert.equal(it.length, en.length);
   assert.ok(it.length >= 12);
   for (const sections of [it, en]) {
@@ -13,7 +13,7 @@ test('guide topics match across languages', () => {
   }
 });
 test('search reads articles and ignores accents', () => {
-  const sections = guide('GUIDA-UTENTE.md');
+  const sections = guide('it');
   assert.ok(searchGuide(sections, 'inattivita').some(section => section.body.includes('inattività')));
   assert.ok(searchGuide(sections, 'cookie sessioni').length);
   assert.equal(searchGuide(sections, 'zzzzzzzz').length, 0);

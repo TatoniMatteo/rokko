@@ -1,7 +1,7 @@
 import { Page } from '../components/Page';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Switch, Button, TextField, Spinner } from '../components/ui';
+import { Accordion, Switch, Button, TextField, Spinner } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
 import type { AppInput, WebApp, Workspace } from '../../shared/contracts/model';
 import { normalizeHttpsUrl, validTitle } from '../../shared/security/validation.mjs';
@@ -143,8 +143,7 @@ export function AppSettingsPage({
             )}
           </p>
         </div>
-        <details className="settings-card icon-settings">
-          <summary>
+        <Accordion className="icon-settings" title={
             <span className="icon-preview">
               <ServiceIcon name={draft.name} url={previewUrl} icon={draft.icon} />
               <span>
@@ -156,7 +155,7 @@ export function AppSettingsPage({
                 </span>
               </span>
             </span>
-          </summary>
+          }>
           <div className="icon-settings-body">
             {readingIcon && (
               <p className="loading-status" role="status">
@@ -193,7 +192,7 @@ export function AppSettingsPage({
               {t('Use website favicon')}
             </button>
           </div>
-        </details>
+        </Accordion>
         <section className="full-width session-settings">
           <label className="notification-toggle">
             <Switch

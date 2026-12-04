@@ -1,0 +1,20 @@
+.ui-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: rokko-spin .8s linear infinite;
+}
+@keyframes rokko-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ui-spinner {
+    animation: none;
+  }
+}

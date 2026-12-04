@@ -1,12 +1,12 @@
 import { Page } from '../components/Page';
-import { Switch, Button, TextField } from '../components/ui';
+import { Accordion, Checkbox, Button, TextField } from '../components/ui';
 import { useI18n } from '../preferences/i18n';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AppData, AppSnapshot } from '../../shared/contracts/model';
 import { parseRamboxMetadata, type ImportService } from '../../shared/import/rambox.mjs';
 
 interface Row extends ImportService { selected: boolean; destination: string }
-export function RamboxImportPage({ data, onImported }: { data: AppData; onImported: (value: AppSnapshot) => void }) {
+export function RamboxImportPage({ data, onImported, onDirty }: { data: AppData; onImported: (value: AppSnapshot) => void; onDirty?: (value:boolean)=>void }) {
   const t = useI18n();
   const [rows, setRows] = useState<Row[]>([]);
   const [token, setToken] = useState('');
@@ -17,6 +17,7 @@ export function RamboxImportPage({ data, onImported }: { data: AppData; onImport
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [imported, setImported] = useState<number | null>(null);
+  useEffect(()=>onDirty?.(Boolean(token||loaded)),[token,loaded,onDirty]);
   const selected = rows.filter(row => row.selected);
   const patch = (index: number, value: Partial<Row>) => setRows(current =>
     current.map((row, i) => i === index ? { ...row, ...value } : row));
@@ -79,17 +80,17 @@ export function RamboxImportPage({ data, onImported }: { data: AppData; onImport
           onClick={() => setRows(current => current.map(row => ({ ...row, selected: false })))}>{t("Select none")}</button></div>
     </section><form className="settings-form import-preview" onSubmit={e => { e.preventDefault(); void apply(); }}>
       {rows.map((row, index) => <section className="settings-card import-row" key={row.sourceId}>
-        <div className="import-row-header"><label className="notification-toggle" htmlFor={`import-selected-${index}`} aria-label={row.name || t('service')}><Switch id={`import-selected-${index}`} checked={row.selected} disabled={busy}
+        <div className="import-row-header"><label className="notification-toggle" htmlFor={`import-selected-${index}`} aria-label={row.name || t('service')}><Checkbox id={`import-selected-${index}`} checked={row.selected} disabled={busy}
           onChange={e => patch(index, { selected: e.target.checked })}/><span><strong>{row.name || t('service')}</strong><small>{row.url}</small></span></label>
           <div><label htmlFor={`import-workspace-${index}`}>{t("Workspace")}</label><select id={`import-workspace-${index}`} value={row.destination}
             required={row.selected} disabled={busy || !row.selected} onChange={e => patch(index, { destination: e.target.value })}>{options}</select></div>
         </div>
-        <details><summary>{t('Edit details')}</summary><div className="import-row-fields">
+        <Accordion variant="plain" title={t('Edit details')}><div className="import-row-fields">
           <TextField label={t("Application name")} id={`import-name-${index}`} value={row.name}
             required={row.selected} maxLength={48} disabled={busy || !row.selected} onChange={e => patch(index, { name: e.target.value })}/>
           <TextField label={t("Website URL (HTTPS)")} id={`import-url-${index}`} value={row.url}
             required={row.selected} maxLength={2048} disabled={busy || !row.selected} onChange={e => patch(index, { url: e.target.value })}/>
-        </div></details>
+        </div></Accordion>
         {data.apps.some(app => app.url === row.url) && <p className="page-note">{t("An account already uses this URL. Importing this service creates a separate account.")}</p>}
       </section>)}
       <div className="page-actions"><Button type="submit" className="primary" aria-busy={busy} disabled={busy || !selected.length || selected.some(row => !row.destination)}>

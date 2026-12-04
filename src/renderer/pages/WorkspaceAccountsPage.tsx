@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import type { AppData, Workspace } from '../../shared/contracts/model';
 import type { WorkspaceAccount, WorkspaceAccountInput } from '../../shared/accounts/accounts.mjs';
 import { accountInput, accountProviders, workspaceSessionServices } from '../../shared/accounts/accounts.mjs';
-import { Button, TextField } from '../components/ui';
+import { Button, TextField, SelectField } from '../components/ui';
 import { LanguageContext, useI18n, errorMessage } from '../preferences/i18n';
 import { Icon } from '../components/Icon';
 import { ServiceIcon } from '../components/ServiceIcon';
@@ -79,7 +79,7 @@ export function WorkspaceAccountsPage({ workspace, data, accounts, busy, onAdd, 
   }
   return <div className="workspace-accounts-panel">
     <header className="account-panel-heading"><div>
-      <h2>{t('Workspace accounts')}</h2><p>{t('One workspace session, multiple accounts per provider.')}</p></div>
+      <h2><Icon name="account"/> {t('Workspace accounts')}</h2><p>{t('One workspace session, multiple accounts per provider.')}</p></div>
       <div className="page-actions"><Button disabled={busy} onClick={() => { setError(''); setAdding(true); }}>{t('Add account')}</Button>
 </div></header>
     <p className="page-note">{t('Connect multiple Google accounts to this workspace. An account appears only after its session is verified.')}</p>
@@ -112,9 +112,9 @@ export function WorkspaceAccountsPage({ workspace, data, accounts, busy, onAdd, 
       <TextField ref={nameInput} label={t('Google account email')} type="email" autoComplete="email" error={error ? t(error) : undefined}
         value={username} maxLength={254} required disabled={busy}
         onChange={event => { setUsername(event.target.value); onDirty(Boolean(event.target.value)); }} />
-      <div><label htmlFor="account-provider">{t('Account type')}</label><select id="account-provider" defaultValue="google" disabled={busy}>
+      <div><SelectField label={t('Account type')} id="account-provider" defaultValue="google" disabled={busy}>
         <option value="google">Google</option><option disabled value="microsoft">Microsoft</option><option disabled value="custom">{t('Other provider')}</option>
-      </select></div>
+      </SelectField></div>
       <p className="page-note">{t('Automatic verification is currently available for Google. Other providers are not available for new connections yet.')}</p>
       {busy && <p role="status">{t('Complete Google sign-in in the provider window. Verification is automatic.')}</p>}
       <div className="page-actions">

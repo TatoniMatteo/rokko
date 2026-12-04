@@ -1,0 +1,30 @@
+.settings-layout { display: grid; grid-template-columns: 208px minmax(0,1fr); gap: 32px; align-items: start; }
+.settings-navigation { position: sticky; top: 0; display: grid; gap: 4px; }
+.settings-navigation button { width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; }
+.settings-navigation button:hover { background: var(--panel2); color: var(--text); }
+.settings-navigation button[aria-current=page] { background: var(--selected); color: var(--accent); box-shadow: inset 3px 0 var(--accent); font-weight: 600; }
+.settings-navigation-label { margin: 20px 12px 8px; color: var(--muted); font-size: .75rem; }
+.settings-content,.settings-section { min-width: 0; }
+.settings-section[hidden] { display: none; }
+.settings-section>h2 { margin-bottom: 24px; }
+.settings-embedded-page { min-width: 0; margin-bottom: 32px; container-type: inline-size; container-name: page; }
+.settings-embedded-heading { margin-bottom: 20px; }
+.settings-embedded-heading>p { max-width: 75ch; color: var(--muted); }
+.settings-embedded-heading>h2 { margin: 0 0 8px; }
+.settings-save-actions { position: sticky; bottom: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); z-index: 1; }
+.settings-save-actions .page-note { margin: 0; }
+.settings-section .guide-layout { grid-template-columns: 180px minmax(0,1fr); }
+.settings-section .guide-outline { display: none; }
+.settings-section .workspace-settings-content { gap: 24px; }
+@container page (max-width:899px) { .settings-layout { grid-template-columns: minmax(0,1fr); gap: 24px; }.settings-navigation { position: static; display: flex; flex-wrap: wrap; }.settings-navigation-label { margin: 8px 12px; } }
+@container page (max-width:640px) { .settings-section .guide-layout { grid-template-columns: minmax(0,1fr); } }
+
+.application-settings-page { scroll-padding-bottom: 100px; }
+.workspace-tab-header { display:flex; gap:16px; align-items:start; flex-wrap:wrap; margin-bottom:24px; }
+.workspace-tabs { display:flex; flex:1; min-width:0; overflow-x:auto; border-bottom:1px solid var(--line); gap:4px; }
+.workspace-tabs>[role=tab] { flex:none; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-height:44px; padding:10px 16px; background:transparent; color:var(--muted); border:0; border-bottom:2px solid transparent; }
+.workspace-tabs>[aria-selected=true] { border-bottom-color:var(--accent); color:var(--accent); font-weight:600; }
+.workspace-tabs>[role=tab]:hover { background:var(--panel2); }
+.settings-documentation-row { display:flex; align-items:center; justify-content:space-between; gap:24px; width:100%; min-height:72px; padding:16px 20px; margin-bottom:24px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); text-align:left; }
+.settings-documentation-row small { display:block; margin-top:4px; color:var(--muted); }
+.settings-documentation-row:hover { border-color:var(--accent); background:var(--panel2); }

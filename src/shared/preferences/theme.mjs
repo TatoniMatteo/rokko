@@ -7,6 +7,19 @@ export function contrast(a, b) {
   const x = luminance(a), y = luminance(b);
   return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
 }
+// Status colors must remain legible on every surface, including linked palettes.
+function semanticRoles(tokens) {
+  const surfaces = ['bg', 'panel', 'panel2', 'accent-container'].map(key => tokens[key]);
+  const readable = color => {
+    for (let step = 0; step <= 100; step++) {
+      const next = mix(color, tokens.text, step / 100);
+      if (surfaces.every(surface => contrast(next, surface) >= 4.5)) return next;
+    }
+    return tokens.text;
+  };
+  return { ...tokens, success: readable('#237749'), warning: readable('#9a6300'),
+    info: readable('#276ca8'), focus: tokens.accent, selected: tokens['accent-container'], disabled: tokens.muted };
+}
 export function themeTokens(seed, dark) {
   if (typeof seed !== 'string' || !/^#[\da-f]{6}$/i.test(seed)) seed = '#245dc5';
   const bg = mix(seed, dark ? '#080d16' : '#ffffff', dark ? .94 : .96);
@@ -22,10 +35,10 @@ export function themeTokens(seed, dark) {
     return text;
   };
   const accent = legible(seed, 4.5);
-  return { bg, panel, panel2, text, line: mix(text, panel, dark ? .88 : .91),
+  return semanticRoles({ bg, panel, panel2, text, line: mix(text, panel, dark ? .88 : .91),
     'accent-container': accentContainer, muted: legible(dark ? '#a4b1c5' : '#59667a', 4.5), accent,
     border: legible(mix(seed, panel, .8), 3), 'on-accent': contrast('#ffffff', accent) >= 4.5 ? '#ffffff' : '#101621',
-    danger: legible('#c53d54', 4.5), 'danger-border': legible('#c53d54', 3), 'icon-surface': '#f1f4fa' };
+    danger: legible('#c53d54', 4.5), 'danger-border': legible('#c53d54', 3), 'icon-surface': '#f1f4fa' });
 }
 
 // Saved design palettes can change independently of the generator. Check their final surfaces too.
@@ -60,5 +73,5 @@ export function accessibleTheme(seed, dark, overrides = {}) {
   if (tokens['accent-hover'] && contrast(tokens['on-accent'], tokens['accent-hover']) < 4.5) {
     tokens['accent-hover'] = tokens.accent;
   }
-  return tokens;
+  return semanticRoles(tokens);
 }

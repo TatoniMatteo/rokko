@@ -1,0 +1,4 @@
+// Static themed derivative of assets/illustrations/rokko-hibernation-minimal.svg.
+export function HibernationIllustration() {
+  return <svg className="suspended-illustration" aria-hidden="true" focusable="false" viewBox="0 0 280 160" fill="none"><g stroke="currentColor"><circle cx="140" cy="80" r="67" opacity=".15" strokeDasharray="3 7"/><circle cx="140" cy="80" r="49" fill="currentColor" fillOpacity=".06" strokeOpacity=".23"/><rect x="112" y="58" width="56" height="44" rx="9" strokeWidth="1.8"/><path d="M112 70H168" strokeWidth="1.5"/><circle cx="120" cy="64" r="1.5" fill="currentColor" stroke="none"/><circle cx="126" cy="64" r="1.5" fill="currentColor" stroke="none" opacity=".5"/><path d="M135 80V91M145 80V91" strokeWidth="3" strokeLinecap="round"/><path d="M177 30H188L177 41H188M194 13H208L194 27H208" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></g></svg>;
+}

@@ -25,6 +25,7 @@ export function QuickSwitchPage({
   const entries = [
     ...data.apps.map((service) => ({
       key: 'service-' + service.id,
+      group: t('Services'),
       name: service.name,
       detail:
         data.workspaces.find((w) => w.id === service.workspaceId)?.name ?? t('Always visible'),
@@ -33,6 +34,7 @@ export function QuickSwitchPage({
     })),
     ...data.workspaces.map((workspace) => ({
       key: 'workspace-' + workspace.id,
+      group: t('Workspaces'),
       name: workspace.name,
       detail: t('Workspace'),
       icon: null,
@@ -40,6 +42,7 @@ export function QuickSwitchPage({
     })),
     ...(['dashboard', 'settings', 'catalog', 'downloads', 'documentation'] as const).map((command) => ({
       key: command,
+      group: t('Command'),
       name: t(
         {
           dashboard: 'Home',
@@ -108,8 +111,12 @@ export function QuickSwitchPage({
         className="quick-results"
         ref={list}
       >
-        {entries.map((entry, n) => (
-          <button
+        {[t('Services'), t('Workspaces'), t('Command')].filter(group => entries.some(entry => entry.group === group)).map(group => (
+          <div role="group" aria-label={group} key={group} className="quick-group">
+          <div className="quick-group-title" aria-hidden="true">{group}</div>
+          {entries.filter(entry => entry.group === group).map(entry => {
+            const n = entries.indexOf(entry);
+            return <button
             type="button"
             role="option"
             id={'quick-' + n}
@@ -124,7 +131,8 @@ export function QuickSwitchPage({
               <strong>{entry.name}</strong>
               <small>{entry.detail}</small>
             </span>
-          </button>
+          </button>;
+          })}</div>
         ))}
       </div>
       {!entries.length && <p role="status">{t('No results')}</p>}

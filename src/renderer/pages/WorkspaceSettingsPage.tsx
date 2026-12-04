@@ -1,6 +1,6 @@
-import { Page } from '../components/Page';
+import { Page, PageEmbeddingContext } from '../components/Page';
 import type { FormEvent, ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useId, useState } from 'react';
 import { AccountModal } from '../components/AccountModal';
 import { Button, TextField } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
@@ -34,6 +34,12 @@ export function WorkspaceSettingsPage({
   removalRequested,
 }: WorkspaceSettingsPageProps) {
   const t = useI18n();
+  const embedded = useContext(PageEmbeddingContext);
+  const generated = useId();
+  const prefix = embedded ? generated : '';
+  const nameId = prefix + 'workspace-name';
+  const removalId = prefix + 'workspace-removal';
+  const removeButtonId = prefix + 'workspace-remove-button';
   const [name, setName] = useState(workspace?.name ?? '');
   const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [nameError, setNameError] = useState('');
@@ -41,10 +47,10 @@ export function WorkspaceSettingsPage({
   useEffect(() => {
     if (removalRequested)
       requestAnimationFrame(() => {
-        document.getElementById('workspace-removal')?.scrollIntoView({ block: 'nearest' });
-        document.getElementById('workspace-remove-button')?.focus();
+        document.getElementById(removalId)?.scrollIntoView({ block: 'nearest' });
+        document.getElementById(removeButtonId)?.focus();
       });
-  }, [removalRequested]);
+  }, [removalRequested, removalId, removeButtonId]);
   const count = data.apps.filter((app) => app.workspaceId === workspace?.id).length;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -55,17 +61,19 @@ export function WorkspaceSettingsPage({
       onSave(name);
     } catch (e) {
       setNameError(t(errorMessage(e)));
-      document.getElementById('workspace-name')?.focus();
+      document.getElementById(nameId)?.focus();
     }
   }
 
   return (
     <Page className="workspace-settings-page" title={workspace ? workspace.name : t('Create workspace')} description={t('Manage workspace details and connected accounts in one place.')} onBack={onBack} busy={busy}>
       <div className="workspace-settings-content">
+        <section className="workspace-details-section">
+          <h2>{t('Workspace name')}</h2>
         <form className="workspace-identity" noValidate onSubmit={handleSubmit}>
           <TextField
             label={t('Workspace name')}
-            id="workspace-name"
+            id={nameId}
             disabled={busy}
             error={nameError}
             value={name}
@@ -83,12 +91,13 @@ export function WorkspaceSettingsPage({
             </Button>
           </div>
         </form>
+        </section>
         {workspace && accounts(dirty => {
           setAccountsDirty(dirty);
           onDirty(name !== workspace.name || dirty);
         })}
         {workspace && (
-          <section id="workspace-removal" className="settings-card danger-zone">
+          <section id={removalId} className="settings-card danger-zone">
             <h2>{t('Remove workspace')}</h2>
             {data.workspaces.length <= 1 ? (
               <p className="page-note">
@@ -97,7 +106,7 @@ export function WorkspaceSettingsPage({
             ) : (
               <>
                 <p className="page-note">{t('Removing this workspace also removes its {count} services from Rokko.', { count })}</p>
-                <Button id="workspace-remove-button" variant="danger-button" disabled={busy || accountsLoading}
+                <Button id={removeButtonId} variant="danger-button" disabled={busy || accountsLoading}
                   onClick={() => setConfirmRemoval(true)}>{t('Remove workspace')}</Button>
               </>
             )}

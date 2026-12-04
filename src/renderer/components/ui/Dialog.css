@@ -1,0 +1,24 @@
+.ui-dialog {
+  width: min(560px,calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+  color: var(--text);
+}
+.ui-dialog::backdrop {
+  background: color-mix(in srgb,var(--bg) 75%,transparent);
+}
+.ui-dialog h2 {
+  margin: 0 0 1rem;
+}
+.ui-dialog .page-actions {
+  justify-content: flex-end;
+}
+.ui-dialog:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}

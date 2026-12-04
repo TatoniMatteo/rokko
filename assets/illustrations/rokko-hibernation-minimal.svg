@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160" fill="none">
+  <title>Servizio in ibernazione</title>
+  <g stroke="#8eb8f5">
+    <circle cx="140" cy="80" r="67" opacity=".15" stroke-dasharray="3 7"/>
+    <circle cx="140" cy="80" r="49" fill="#8eb8f5" fill-opacity=".06" stroke-opacity=".23"/>
+    <rect x="112" y="58" width="56" height="44" rx="9" stroke-width="1.8"/>
+    <path d="M112 70H168" stroke-width="1.5"/>
+    <circle cx="120" cy="64" r="1.5" fill="#8eb8f5" stroke="none"/>
+    <circle cx="126" cy="64" r="1.5" fill="#8eb8f5" stroke="none" opacity=".5"/>
+    <path d="M135 80V91M145 80V91" stroke-width="3" stroke-linecap="round"/>
+    <path d="M177 30H188L177 41H188M194 13H208L194 27H208" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

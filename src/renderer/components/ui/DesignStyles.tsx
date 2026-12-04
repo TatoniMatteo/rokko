@@ -17,5 +17,5 @@ export function DesignStyles({ seed, dark }: { seed: string; dark: boolean }) {
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- Vite replaces this saved snapshot during HMR.
   }, [seed, dark, snapshot.sourceHash]);
-  return <style data-figcraft-snapshot={snapshot.sourceHash}>{snapshot.css}</style>;
+  return <style data-figcraft-snapshot={snapshot.sourceHash}>{`@layer figcraft { ${snapshot.css} }`}</style>;
 }

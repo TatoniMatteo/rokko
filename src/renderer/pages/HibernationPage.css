@@ -1,0 +1,16 @@
+.hibernation-service-page { --page-width: 960px; }
+.hibernation-introduction { margin-bottom: 24px; color: var(--muted); line-height: 1.6; }
+.hibernation-introduction>p { max-width: 90ch; margin: 0 0 8px; }
+.hibernation-introduction>p:last-child { margin-bottom: 0; }
+.hibernation-introduction>p[role=status] { color: var(--text); font-weight: 500; }
+.hibernation-service-page .hibernation-basics { align-items: stretch; }
+.hibernation-service-page .hibernation-basics>.ui-card { margin: 0; }
+.hibernation-service-page .hibernation-basics>.ui-card>.page-note:last-child { margin-bottom: 0; }
+.hibernation-service-page .hibernation-delay { display: grid; grid-template-columns: minmax(0,1fr) 112px; align-items: center; gap: 12px; margin-bottom: 0; }
+.hibernation-service-page .hibernation-delay>label { margin: 0; }
+.hibernation-service-page .hibernation-delay>.ui-field-control { width: 112px; }
+@container page (max-width:599px) {
+  .hibernation-service-page .hibernation-delay { grid-template-columns: minmax(0,1fr); gap: 8px; }
+}
+.hibernation-service-page .hibernation-startup>.page-note:last-child { display: flex; align-items: center; min-height: 44px; margin: 0; }
+.hibernation-service-page .hibernation-rules>:is(h2,.page-note) { margin: 0; }

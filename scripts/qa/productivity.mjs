@@ -141,7 +141,7 @@ try {
   );
   result.serviceControls = true;
   await ui.activate('Impostazioni');
-  await ui.activate('Importa ed esporta');
+  await ui.activate('Dati e manutenzione');
   await ui.activate('Salva file di configurazione');
   const exported = await eventually(async () => {
     try {

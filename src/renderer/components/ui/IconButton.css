@@ -1,0 +1,49 @@
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--panel2);
+  color: var(--text);
+}
+.danger:hover {
+  color: var(--danger);
+}
+.icon-btn svg,.ui-button svg {
+  flex: none;
+}
+.primary svg {
+  --rokko-icon-accent: currentColor;
+}
+.ui-button.ui-icon-button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--radius-md);
+}
+.ui-button.ui-icon-button:hover:not(:disabled) {
+  background: var(--panel2);
+  color: var(--text);
+}
+.ui-button.ui-icon-button.danger-button {
+  color: var(--danger);
+}
+.ui-button.ui-icon-button[data-size=small] {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 8px;
+}

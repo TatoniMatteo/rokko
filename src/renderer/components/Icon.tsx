@@ -1,3 +1,4 @@
+import { RokkoIcon, rokkoIcons, type RokkoIconName } from './RokkoIcon';
 // Font Awesome Free 6.7.2 — CC BY 4.0; attribution in assets/icons/FONT-AWESOME-LICENSE.txt.
 const icons = {
   "pause": {"viewBox": "0 0 320 512", "path": "M48 64C21.5 64 0 85.5 0 112L0 400c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48L48 64zm192 0c-26.5 0-48 21.5-48 48l0 288c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-32 0z"},
@@ -31,8 +32,9 @@ const icons = {
     "path": "M3 4h18v2H3zm0 7h18v2H3zm0 7h18v2H3zM7 2h2v6H7zm8 7h2v6h-2zm-5 7h2v6h-2z"
   },
 };
-export function Icon({ name, size = 18 }: { name: keyof typeof icons; size?: number }) {
- const value = icons[name];
+export function Icon({ name, size = 18 }: { name: keyof typeof icons | RokkoIconName; size?: number }) {
+ if (name in rokkoIcons) return <RokkoIcon name={name as RokkoIconName} size={size}/>;
+ const value = icons[name as keyof typeof icons];
  return <svg aria-hidden="true" width={size} height={size} viewBox={value.viewBox} fill="currentColor"
   style={{ transform: name === 'close' ? 'rotate(45deg)' : undefined }}><path d={value.path}/></svg>;
 }

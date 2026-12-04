@@ -1,3 +1,6 @@
+import { DocumentationLink } from './components/DocumentationLink';
+import { SettingsDataPanel } from './pages/SettingsDataPanel';
+import { SettingsWorkspacePanel } from './pages/SettingsWorkspacePanel';
 import { PageNavigationContext } from './components/Page';
 import { WorkspaceAccountsPage } from './pages/WorkspaceAccountsPage';
 import { DocumentationPage } from './pages/DocumentationPage';
@@ -41,7 +44,7 @@ import { Dock } from './components/Dock';
 import { ThemedTooltip } from './components/ThemedTooltip';
 import { ManagementPage } from './pages/ManagementPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { ApplicationSettingsPage } from './pages/ApplicationSettingsPage';
+import { ApplicationSettingsPage, type SettingsSection } from './pages/ApplicationSettingsPage';
 import { defaultPreferences, orderedCards } from '../shared/preferences/preferences.mjs';
 import type { Preferences } from '../shared/preferences/preferences.mjs';
 import { LanguageContext, translate, errorMessage } from './preferences/i18n';
@@ -97,6 +100,7 @@ export function App() {
   const [editingWorkspaceId, setEditingWorkspaceId] = useState<string | null>(null);
   const [draft, setDraft] = useState<AppInput>({ name: '', url: '', workspaceId: 'personal' });
   const [draftKey, setDraftKey] = useState('custom');
+  const [catalogWorkspace, setCatalogWorkspace] = useState<string | null | undefined>();
   const [previewUrl, setPreviewUrl] = useState('');
   const appDrafts = useRef(new Map<string, AppInput>());
   const [error, setError] = useState('');
@@ -128,6 +132,7 @@ export function App() {
       .finally(() => { if (!cancelled) setAccountsRefreshing(false); });
     return () => { cancelled = true; setAccountsRefreshing(false); };
   }, [page, editingWorkspaceId, setSnapshot]);
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>('appearance');
   const [preferencesDraft, setPreferencesDraft] = useState<Preferences | null>(null);
   const preferences = page === 'settings' && preferencesDraft ? preferencesDraft : savedPreferences;
   useEffect(() => {
@@ -236,14 +241,15 @@ export function App() {
       action();
     }
   }
-  function navigate(nextPage: Page) {
+  function navigate(nextPage: Page, workspaceId?: string | null) {
     requestNavigation(() => {
       setError('');
+      if (nextPage === 'catalog') setCatalogWorkspace(page === 'app' ? catalogWorkspace : workspaceId);
       setPage(nextPage === 'manage' ? 'services' : nextPage);
     });
   }
   function openQuickSwitch() {
-    if (page === 'quick' || document.querySelector('.account-modal[open]')) return;
+    if (page === 'quick' || document.querySelector('dialog[open]')) return;
     requestNavigation(() => {
       quickReturn.current = page;
       quickOrigin.current = document.activeElement as HTMLElement | null;
@@ -267,7 +273,7 @@ export function App() {
   function openApp(template?: ServiceTemplate, existing?: WebApp, remove = false) {
     requestNavigation(() => {
       setRemovalRequested((value) => (remove ? value + 1 : 0));
-      const key = template?.id ?? 'custom';
+      const key = `${template?.id ?? 'custom'}${catalogWorkspace === undefined ? '' : ':' + (catalogWorkspace ?? 'global')}`;
       setEditReturn(
         page === 'workspaces' || page === 'services' || page === 'dashboard' ? page : 'services',
       );
@@ -285,7 +291,7 @@ export function App() {
         : (appDrafts.current.get(key) ?? {
             name: template?.name ?? '',
             url: template?.url ?? '',
-            workspaceId: snapshot.data.selectedWorkspaceId,
+            workspaceId: catalogWorkspace === undefined ? snapshot.data.selectedWorkspaceId : catalogWorkspace,
             shareWorkspaceSession: true,
           });
       setDraft(value);
@@ -552,6 +558,12 @@ export function App() {
                 key={page + (managementWorkspace ?? '')}
                 mode={page}
                 onMode={navigate}
+                onMove={(mode, id, target, after) => {
+                  if (mode === 'services') return run(() => window.rokko.moveApp(id, target, after));
+                  const order = orderedCards(snapshot.data, savedPreferences).filter(value => value !== id);
+                  order.splice(order.indexOf(target) + (after ? 1 : 0), 0, id);
+                  return savePreferences({ ...savedPreferences, cardOrder: order });
+                }}
                 onContext={(input) => void contextMenu(input)}
                 data={snapshot.data}
                 preferences={preferences}
@@ -574,16 +586,17 @@ export function App() {
             )}
             {page === 'settings' && (
               <ApplicationSettingsPage
+                initialSection={settingsSection} onSectionChange={setSettingsSection}
                 preferences={preferences}
                 browserLanguage={snapshot.browserLanguage ?? preferences.language}
                 busy={busy}
-                dirty={Boolean(preferencesDraft) && dirty}
+                dirty={Boolean(preferencesDraft) && (['theme','seed','dock','language'] as const).some(key => preferences[key] !== savedPreferences[key])}
                 onChange={(value) => {
                   setPreferencesDraft(value);
                   setDirty(JSON.stringify(value) !== JSON.stringify(savedPreferences));
                 }}
                 onSave={() => {
-                  void savePreferences(preferences).then((saved) => {
+                  void savePreferences({ ...savedPreferences, theme:preferences.theme, seed:preferences.seed, dock:preferences.dock, language:preferences.language }).then((saved) => {
                     if (saved) {
                       setPreferencesDraft(null);
                       setDirty(false);
@@ -596,15 +609,15 @@ export function App() {
                   setError('');
                   setPendingNavigation(null);
                 }}
-                onHibernation={()=>openHibernation()}
-                onPermissions={() => navigate('permissions')}
-                onDownloads={() => navigate('downloads')}
-                onResources={() => navigate('resources')}
-                onDocumentation={() => navigate('documentation')}
-                onShortcuts={() => navigate('shortcuts')}
-                onConfiguration={() => navigate('configuration')}
-                onImport={() => navigate('import')}
-                onOrganize={() => manageServices()}
+                onDirty={setDirty}
+                renderSection={(section,onSectionDirty) => {
+                  if(section==='services') return <SettingsWorkspacePanel snapshot={snapshot} onUpdate={setSnapshot} onDirty={onSectionDirty}
+                    onEdit={service=>openApp(undefined,service)} onOpen={service=>{void openService(service);}} onNew={()=>openWorkspace()} onAdd={workspaceId=>navigate('catalog',workspaceId)}/>;
+                  if(section==='data') return <SettingsDataPanel snapshot={snapshot} onImported={setSnapshot} onDirty={onSectionDirty}/>;
+                  if(section==='help') return <><DocumentationLink onOpen={()=>navigate('documentation')}/><KeyboardShortcutsPage/></>;
+                  if(section==='downloads') return <DownloadsPage services={snapshot.data.apps}/>;
+                  return <ResourcesPage services={snapshot.data.apps} workspaces={snapshot.data.workspaces}/>;
+                }}
               />
             )}
             {page === 'controls' && active && (

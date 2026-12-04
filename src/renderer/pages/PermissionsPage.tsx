@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon';
 import { Page } from '../components/Page';
 import { useState } from 'react';
 import type { PermissionState, WebApp, MediaCapability } from '../../shared/contracts/model';
@@ -29,7 +30,7 @@ export function PermissionsPage({
     }
   }
   return (
-    <Page className="configuration-page" title={t('Service permissions')} description={t(
+    <Page className="configuration-page" eyebrow={<Icon name="security" size={24}/>} title={t('Service permissions')} description={t(
           'Only the requesting service and origin receive access. Grants last until the service is closed, its origin changes, or Rokko restarts. Screen capture always requires a source choice; system audio is not shared on Linux.',
         )}>
       {error && <p role="alert">{t(error)}</p>}

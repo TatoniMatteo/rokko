@@ -2,9 +2,9 @@ import { Page } from '../components/Page';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, TextField } from '../components/ui';
 import { LanguageContext, translate, useI18n } from '../preferences/i18n';
-import { guideSections, searchGuide } from '../../shared/documentation/guide.mjs';
-import italian from '../../../.github/GUIDA-UTENTE.md?raw';
-import english from '../../../.github/USER-GUIDE.md?raw';
+import { searchGuide } from '../../shared/documentation/guide.mjs';
+import italian from '../../shared/documentation/it.json';
+import english from '../../shared/documentation/en.json';
 import './documentation.css';
 
 function inline(text: string): ReactNode {
@@ -37,7 +37,7 @@ function Article({ body }: { body: string }) {
 export function DocumentationPage({ onBack }: { onBack: () => void }) {
   const t = useI18n();
   const language = useContext(LanguageContext);
-  const sections = guideSections(language === 'it' ? italian : english);
+  const sections = (language === 'it' ? italian : english).sections;
   const [selected, setSelected] = useState('section-1');
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);

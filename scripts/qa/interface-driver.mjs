@@ -52,7 +52,7 @@ export function interfaceDriver(browser) {
     await eventually(
       () =>
         run(`(() => {
-      const button = [...document.querySelectorAll('button')].find(b => !b.disabled &&
+      const button = [...document.querySelectorAll('button')].find(b => !b.disabled && b.getClientRects().length > 0 &&
         (b.getAttribute('aria-label') === ${JSON.stringify(label)} || b.textContent.trim() === ${JSON.stringify(label)} || b.querySelector('strong')?.textContent === ${JSON.stringify(label)}));
       if (!button) return false;
       document.querySelector('[data-qa-action]')?.removeAttribute('data-qa-action');
@@ -84,7 +84,7 @@ export function interfaceDriver(browser) {
   }
   async function heading(text) {
     await eventually(
-      () => run(`document.querySelector('h1')?.textContent === ${JSON.stringify(text)}`),
+      () => run(`[...document.querySelectorAll('h1,h2')].some(h=>h.getClientRects().length>0 && h.textContent === ${JSON.stringify(text)})`),
       text,
     );
   }

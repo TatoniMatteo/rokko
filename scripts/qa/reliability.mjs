@@ -405,6 +405,7 @@ try {
   }
 
   await ui.activate('Impostazioni');
+  await ui.activate('Dati e manutenzione');
   await ui.activate('Esporta diagnostica');
   const report = await eventually(async () => {
     try {

@@ -16,7 +16,7 @@ export function DashboardPage({ data, preferences, onNewWorkspace, onCatalog, on
   return <Page className="dashboard welcome" title={t('Your space, your way.')} description={t('All your services. Just the workspaces you need.')}>
     <div className="page-actions dashboard-actions"><Button className="primary" onClick={onCatalog}><Icon name="plus"/>{t('Add application')}</Button>
       <Button variant="secondary" className="secondary" onClick={onNewWorkspace}>{t('New workspace')}</Button>
-      <Button variant="secondary" className="secondary" onClick={() => onOrganize()}>{t('Organize')}</Button></div>
+      <Button variant="tertiary" onClick={() => onOrganize()}>{t('Organize')}</Button></div>
     {!data.apps.length && <Card className="empty-state"><h2>{t('Where would you like to start?')}</h2>
       <p>{t('Choose a service, add your own website, or import your services from Rambox.')}</p>
       <p className="page-note">{t('Group services in workspaces, or keep them always visible. You can change this later.')}</p>

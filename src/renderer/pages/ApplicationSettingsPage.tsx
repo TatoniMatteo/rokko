@@ -1,51 +1,38 @@
-import { Page } from '../components/Page';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Page, PageEmbeddingContext } from '../components/Page';
 import { DiagnosticsCard } from '../components/DiagnosticsCard';
-import { useState } from 'react';
-import { errorMessage } from '../preferences/i18n';
 import { SeedColorPicker } from '../components/SeedColorPicker';
-import { Button, Card } from '../components/ui';
+import { Accordion, Button, Card, SelectField } from '../components/ui';
 import { defaultPreferences, type Preferences } from '../../shared/preferences/preferences.mjs';
-import { useI18n } from '../preferences/i18n';
+import { errorMessage, useI18n } from '../preferences/i18n';
 import fontLicense from '../../../assets/fonts/ONEST-LICENSE.txt?raw';
 import iconLicense from '../../../assets/icons/FONT-AWESOME-LICENSE.txt?raw';
-export function ApplicationSettingsPage({
-  preferences,
-  browserLanguage,
-  busy,
-  dirty,
-  onSave,
-  onCancel,
-  onChange,
-  onHibernation,
-  onPermissions,
-  onDownloads,
-  onResources,
-  onDocumentation,
-  onShortcuts,
-  onImport,
-  onConfiguration,
-  onOrganize,
-}: {
-  preferences: Preferences;
-  browserLanguage: string;
-  busy: boolean;
-  dirty: boolean;
-  onSave: () => void;
-  onCancel: () => void;
-  onChange: (value: Preferences) => void;
-  onHibernation: () => void;
-  onPermissions: () => void;
-  onDownloads: () => void;
-  onResources: () => void;
-  onDocumentation: () => void;
-  onShortcuts: () => void;
-  onImport: () => void;
-  onConfiguration: () => void;
-  onOrganize: () => void;
+import './ApplicationSettingsPage.css';
+
+export type SettingsSection = 'appearance' | 'services' | 'data' | 'help' | 'downloads' | 'resources';
+export function ApplicationSettingsPage({ preferences, browserLanguage, busy, dirty, onSave, onCancel, onChange, onDirty, renderSection, initialSection = 'appearance', onSectionChange }: {
+  initialSection?: SettingsSection; onSectionChange?: (value:SettingsSection)=>void;
+  preferences: Preferences; browserLanguage: string; busy: boolean; dirty: boolean;
+  onSave: () => void; onCancel: () => void; onChange: (value: Preferences) => void; onDirty: (value: boolean) => void;
+  renderSection: (section: Exclude<SettingsSection,'appearance'>, onDirty: (value: boolean) => void) => ReactNode;
 }) {
   const t = useI18n();
+  const version=navigator.userAgent.match(/\brokko\/([^\s]+)/i)?.[1];
+  const [section, setSection] = useState<SettingsSection>(initialSection);
+  const [visited, setVisited] = useState<SettingsSection[]>(['appearance',initialSection].filter((value,index,array)=>array.indexOf(value)===index) as SettingsSection[]);
+  const [drafts, setDrafts] = useState<Partial<Record<SettingsSection,boolean>>>({});
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
+  useEffect(() => { onDirty(dirty || Object.values(drafts).some(Boolean)); }, [dirty, drafts, onDirty]);
+  const sections: {id:SettingsSection; label:string}[] = [
+    {id:'appearance',label:t('Appearance and interface')}, {id:'services',label:t('Services and accounts')},
+    {id:'data',label:t('Data and maintenance')},
+    {id:'help',label:t('Information and help')}, {id:'downloads',label:t('Downloads')}, {id:'resources',label:t('Resource usage')},
+  ];
+  function select(id: SettingsSection) {
+    setSection(id); onSectionChange?.(id); setVisited(current => current.includes(id) ? current : [...current,id]);
+    requestAnimationFrame(() => { const heading=document.querySelector<HTMLElement>(`#settings-${id} h2`); if(heading){ heading.tabIndex=-1; heading.focus(); } });
+  }
   async function exportProfile() {
     setExporting(true);
     setExportStatus('');
@@ -58,15 +45,18 @@ export function ApplicationSettingsPage({
       setExporting(false);
     }
   }
-  return (
-    <Page className="configuration-page" title={t('Settings')} description={t('Make Rokko yours.')} busy={busy}>
-      <form
-        className="settings-grid preference-grid"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSave();
-        }}
-      >
+  return <Page className="application-settings-page" title={t('Settings')} description={t('Make Rokko yours.')} busy={busy}>
+    <div className="settings-layout">
+      <nav className="settings-navigation" aria-label={t('Settings')}>
+        {sections.map((item,index) => <div key={item.id}>
+          {index===4 && <p className="settings-navigation-label">{t('Tools')}</p>}
+          <button type="button" aria-label={item.label} aria-current={section===item.id?'page':undefined} aria-controls={`settings-${item.id}`} onClick={() => select(item.id)}>{item.label}{(item.id==='appearance'?dirty:drafts[item.id]) && <span aria-label={t('Unsaved changes')}> •</span>}</button>
+        </div>)}
+      </nav>
+      <div className="settings-content">
+        <section id="settings-appearance" className="settings-section" hidden={section!=='appearance'} aria-label={t('Appearance and interface')}>
+          <h2>{t('Appearance and interface')}</h2>
+          <form className="settings-grid preference-grid" onSubmit={event => {event.preventDefault();onSave();}}>
         <Card className="full-width theme-studio" aria-labelledby="theme-studio-title">
           <h2 id="theme-studio-title">{t('Theme Studio')}</h2>
           <p className="page-note">
@@ -89,30 +79,31 @@ export function ApplicationSettingsPage({
           >
             {t('Reset theme')}
           </Button>
-        </Card>
-        <div>
-          <label htmlFor="theme">{t('Theme')}</label>
-          <select
-            id="theme"
-            value={preferences.theme}
+        <div className="theme-controls">
+          <div>
+            <SelectField label={t('Theme')}
+              id="theme"
+              value={preferences.theme}
+              disabled={busy}
+              onChange={(e) =>
+                onChange({ ...preferences, theme: e.target.value as Preferences['theme'] })
+              }
+            >
+              <option value="system">{t('Follow system')}</option>
+              <option value="light">{t('Light')}</option>
+              <option value="dark">{t('Dark')}</option>
+            </SelectField>
+          </div>
+          <SeedColorPicker
+            value={preferences.seed}
             disabled={busy}
-            onChange={(e) =>
-              onChange({ ...preferences, theme: e.target.value as Preferences['theme'] })
-            }
-          >
-            <option value="system">{t('Follow system')}</option>
-            <option value="light">{t('Light')}</option>
-            <option value="dark">{t('Dark')}</option>
-          </select>
+            onChange={(seed) => onChange({ ...preferences, seed })}
+          />
         </div>
-        <SeedColorPicker
-          value={preferences.seed}
-          disabled={busy}
-          onChange={(seed) => onChange({ ...preferences, seed })}
-        />
+        </Card>
+        <Card className="full-width"><h2>{t('Layout and language')}</h2><div className="settings-grid">
         <div>
-          <label htmlFor="dock-position">{t('Dock position')}</label>
-          <select
+          <SelectField label={t('Dock position')}
             id="dock-position"
             value={preferences.dock}
             disabled={busy}
@@ -124,11 +115,10 @@ export function ApplicationSettingsPage({
             <option value="right">{t('Right')}</option>
             <option value="top">{t('Top')}</option>
             <option value="bottom">{t('Bottom')}</option>
-          </select>
+          </SelectField>
         </div>
         <div>
-          <label htmlFor="language">{t('Application and service language')}</label>
-          <select
+          <SelectField label={t('Application and service language')}
             id="language"
             value={preferences.language}
             disabled={busy}
@@ -138,9 +128,10 @@ export function ApplicationSettingsPage({
           >
             <option value="it">Italiano</option>
             <option value="en">English</option>
-          </select>
+          </SelectField>
         </div>
-        <div className="full-width page-actions">
+        </div></Card>
+        <div className="full-width page-actions settings-save-actions">
           <Button type="submit" disabled={busy || !dirty} aria-busy={busy}>
             {t('Save changes')}
           </Button>
@@ -164,33 +155,12 @@ export function ApplicationSettingsPage({
             </Button>
           </Card>
         )}
-        <div className="settings-tools">
-          {[
-            [t('User guide'), onDocumentation],
-            [t('Service hibernation'), onHibernation],
-            [t('Service permissions'), onPermissions],
-            [t('Downloads'), onDownloads],
-            [t('Resource usage'), onResources],
-            [t('Import and export'), onConfiguration],
-            [t('Organize'), onOrganize],
-            [t('Import from Rambox'), onImport],
-          ].map(([label, action]) => (
-            <button
-              type="button"
-              key={label as string}
-              className="ui-card settings-tool"
-              onClick={action as () => void}
-            >
-              <strong>{label as string}</strong>
-              <span>{t('Open page')}</span>
-            </button>
-          ))}
-        </div>
-        <div className="full-width page-actions">
-          <Button variant="secondary" onClick={onShortcuts}>
-            {t('Keyboard shortcuts')}
-          </Button>
-        </div>
+          </form>
+        </section>
+        <PageEmbeddingContext value={true}>
+          {visited.filter(id=>id!=='appearance').map(id => <section key={id} id={`settings-${id}`} className="settings-section" hidden={section!==id} aria-label={sections.find(item=>item.id===id)!.label}>
+            {(id!=='resources' && id!=='downloads' || section===id) && renderSection(id as Exclude<SettingsSection,'appearance'>, value => setDrafts(current=>current[id]===value?current:{...current,[id]:value}))}
+            {id==='data' && <>
         <Card className="full-width">
           <h2>{t('Configuration backup')}</h2>
           <p className="page-note">
@@ -209,8 +179,11 @@ export function ApplicationSettingsPage({
           {exportStatus && <p role="status">{t(exportStatus)}</p>}
         </Card>
         <DiagnosticsCard />
+            </>}
+            {id==='help' && <>
         <Card className="full-width">
           <h2>{t('About Rokko')}</h2>
+          {version && <p className="page-note">Rokko {version}</p>}
           <p className="page-note">
             {t('Local configuration. Accounts stay in Chromium sessions.')}
           </p>
@@ -219,15 +192,17 @@ export function ApplicationSettingsPage({
               'Rokko changes language immediately. Services use the browser language at startup; account preferences may take precedence.',
             )}
           </p>
-          <details>
-            <summary>{t('Font and icon licenses')}</summary>
+          <Accordion variant="plain" title={t('Font and icon licenses')}>
             <h3>Onest · SIL OFL 1.1</h3>
             <pre className="license">{fontLicense}</pre>
             <h3>Font Awesome Free 6.7.2</h3>
             <pre className="license">{iconLicense}</pre>
-          </details>
+          </Accordion>
         </Card>
-      </form>
-    </Page>
-  );
+            </>}
+          </section>)}
+        </PageEmbeddingContext>
+      </div>
+    </div>
+  </Page>;
 }
