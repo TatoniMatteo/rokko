@@ -1,4 +1,4 @@
-import { isInternalNavigation } from '../shared/apps/navigation.mjs';
+import { isInternalNavigation, isMeetingLink, isAuthenticationNavigation } from '../shared/apps/navigation.mjs';
 import { beginGoogleSignIn, canonicalGoogleEmail, readGoogleAccounts, mergeGoogleAccounts } from './accounts/google-session.mjs';
 import { accountInput, workspaceSessionServices } from '../shared/accounts/accounts.mjs';
 import { resetWorkspaceSession } from './accounts/reset-session.mjs';
@@ -287,8 +287,17 @@ function ensureView(appInfo: WebApp): WebContentsView {
     });
     const internal = (contents: Electron.WebContents, url: string, redirect = false): boolean =>
       isInternalNavigation({ serviceUrl: appInfo.url, currentUrl: contents.getURL(), targetUrl: url, redirect });
+    const authentication = (contents: Electron.WebContents, url: string): boolean =>
+      isAuthenticationNavigation({serviceUrl:appInfo.url,currentUrl:contents.getURL(),targetUrl:url});
+    function openMeeting(url: string): boolean {
+      if (!isMeetingLink(url)) return false;
+      void shell.openExternal(url).catch(() => {});
+      return true;
+    }
     function configurePopups(contents: Electron.WebContents): void {
       contents.setWindowOpenHandler(({ url }) => {
+        if (openMeeting(url)) return {action:'deny'};
+        if (authentication(contents, url)) { void remote.loadURL(url).catch(() => {}); return {action:'deny'}; }
         if (!url || url === 'about:blank' || internal(contents, url)) {
           if ((accountWindows.get(appInfo.id)?.size ?? 0) < 2) {
             return { action: 'allow', overrideBrowserWindowOptions: { parent: win ?? undefined, fullscreenable: false,
@@ -307,11 +316,14 @@ function ensureView(appInfo: WebApp): WebContentsView {
         child.once('closed', () => { children.delete(child); if (!children.size) accountWindows.delete(appInfo.id); });
         configurePopups(child.webContents);
         child.webContents.on('will-navigate', (event, url) => {
+          if (openMeeting(url)) { event.preventDefault(); return; }
+          if (authentication(child.webContents, url)) { event.preventDefault(); void remote.loadURL(url).catch(() => {}); child.close(); return; }
           if (internal(child.webContents, url)) return;
           event.preventDefault();
           void externalFromService(remote, url, child);
         });
         child.webContents.on('will-redirect', (event, url) => {
+          if (openMeeting(url)) { event.preventDefault(); return; }
           if (internal(child.webContents, url, true)) return;
           event.preventDefault();
           void externalFromService(remote, url, child);
@@ -320,12 +332,14 @@ function ensureView(appInfo: WebApp): WebContentsView {
     }
     configurePopups(remote);
     remote.on('will-navigate', (event, url) => {
+      if (openMeeting(url)) { event.preventDefault(); return; }
       if (internal(remote, url)) return;
       event.preventDefault();
       if (externalLink(url)) void externalFromService(remote, url);
       else report('failed', appInfo.url, 'blocked');
     });
     remote.on('will-redirect', (event, url) => {
+      if (openMeeting(url)) { event.preventDefault(); return; }
       if (internal(remote, url, true)) return;
       event.preventDefault();
       if (externalLink(url)) void externalFromService(remote, url);

@@ -64,7 +64,9 @@ La pagina del workspace raccoglie nome, account e rimozione. La scelta tra sessi
 
 ### Link e finestre di accesso
 
-Le pagine interne del servizio, i domini riconosciuti dello stesso provider e i passaggi di login rimangono in Rokko. Anche dopo un redirect, la navigazione della pagina di accesso continua internamente; i normali callback di autenticazione verso il servizio vengono riconosciuti. I redirect HTTPS restano nella vista corrente.
+I link riconosciuti per call Google Meet, Zoom, Teams e Webex si aprono nel browser esterno. I link di autenticazione, anche se richiedono una nuova finestra, vengono invece caricati nella stessa vista del servizio.
+
+Le pagine interne del servizio, i domini riconosciuti dello stesso provider e i passaggi di login rimangono in Rokko. Anche dopo un redirect, la navigazione della pagina di accesso continua internamente; i normali callback di autenticazione verso il servizio vengono riconosciuti. Gli altri redirect HTTPS restano nella vista corrente.
 
 Se un link interno richiede una nuova finestra, Rokko la apre con la stessa sessione del servizio, anche quando questa è indipendente dal workspace. Non viene aggiunto un nuovo servizio. I link verso siti esterni al contesto mostrano invece la scelta fra apertura in Rokko e browser esterno; lo stesso vale per i link esterni aperti da un popup.
 
@@ -313,3 +315,4 @@ launcher duplicati. Non è presente un aggiornamento automatico.
 Le scorciatoie per cambiare servizio o workspace si fermano nelle pagine di configurazione per permetterti di
 modificare i campi. Usa Tab e Maiusc + Tab per spostarti fra i controlli, Invio o Spazio per
 attivarli. Il riepilogo completo è disponibile in **Impostazioni → Scorciatoie da tastiera**.
+

@@ -18,20 +18,35 @@ function related(target, base) {
   return !target.port && families.some(family => family.some(root => within(base.hostname, root)) &&
     family.some(root => within(target.hostname, root)));
 }
+export function isMeetingLink(value, depth = 0) {
+  if (depth > 3) return false;
+  const url = https(value);
+  if (!url) return false;
+  if (['www.google.com', 'google.com'].includes(url.hostname) && url.pathname === '/url')
+    return isMeetingLink(url.searchParams.get('q') ?? url.searchParams.get('url'), depth + 1);
+  return url.hostname === 'meet.google.com' ||
+    (within(url.hostname, 'zoom.us') && /^\/(?:j|my|wc)\//.test(url.pathname)) ||
+    (['teams.microsoft.com', 'teams.live.com'].includes(url.hostname) && /^\/(?:l\/meetup-join|meet)\//.test(url.pathname)) ||
+    (within(url.hostname, 'webex.com') && /\/(?:meet|join|m)\//.test(url.pathname));
+}
+export function isAuthenticationNavigation({ serviceUrl, currentUrl, targetUrl }) {
+  const target = https(targetUrl);
+  if (!target || isMeetingLink(targetUrl)) return false;
+  if (!target.port && loginHosts.has(target.hostname)) return true;
+  const bases = [https(serviceUrl), https(currentUrl)].filter(Boolean);
+  const oauth = target.searchParams.get('client_id') && target.searchParams.get('response_type');
+  const saml = target.searchParams.has('SAMLRequest');
+  return Boolean((oauth || saml) && ['redirect_uri', 'redirect_url', 'RelayState'].some(key => {
+    const callback = https(target.searchParams.get(key));
+    return callback && bases.some(base => related(callback, base));
+  }));
+}
 export function isInternalNavigation({ serviceUrl, currentUrl, targetUrl, redirect = false }) {
   const target = https(targetUrl);
-  if (!target) return false;
+  if (!target || isMeetingLink(targetUrl)) return false;
   // Preserve actual server redirect chains, including federated login, in their current session.
   if (redirect) return true;
   const bases = [https(serviceUrl), https(currentUrl)].filter(Boolean);
   if (bases.some(base => related(target, base))) return true;
-  if (!target.port && loginHosts.has(target.hostname)) return true;
-  // Custom OAuth/OIDC and SAML endpoints qualify when their callback leads back to this service.
-  const oauth = target.searchParams.get('client_id') && target.searchParams.get('response_type');
-  const saml = target.searchParams.has('SAMLRequest');
-  if (!oauth && !saml) return false;
-  return ['redirect_uri', 'redirect_url', 'RelayState'].some(key => {
-    const callback = https(target.searchParams.get(key));
-    return callback && bases.some(base => related(callback, base));
-  });
+  return isAuthenticationNavigation({serviceUrl, currentUrl, targetUrl});
 }

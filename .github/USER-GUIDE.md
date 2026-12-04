@@ -97,7 +97,9 @@ Removing a workspace deletes its configured services and account references, and
 
 ## Links and sign-in windows
 
-Service pages, recognized domains belonging to the same provider and sign-in steps remain in Rokko. After a redirect, navigation within the sign-in page continues internally; standard authentication callbacks to the service are recognized. HTTPS server redirects stay in the current view.
+Recognized Google Meet, Zoom, Teams and Webex call links open in the external browser. Authentication links, including requests for a new window, load in the existing service view.
+
+Service pages, recognized domains belonging to the same provider and sign-in steps remain in Rokko. After a redirect, navigation within the sign-in page continues internally; standard authentication callbacks to the service are recognized. Other HTTPS server redirects stay in the current view.
 
 When an internal link requests a new window, Rokko opens it with the same service session, including independent sessions. No service is added. Links to sites outside that context still offer the choice between Rokko and the external browser; external links from popups follow the same rule.
 
@@ -220,3 +222,4 @@ Packages currently have no automatic updater. Configuration and browser sessions
 Service/workspace switching shortcuts pause in configuration pages so you can edit fields.
 Use Tab and Shift + Tab to move between controls and Enter or Space to activate them.
 Open **Settings → Keyboard shortcuts** for the in-app reference.
+

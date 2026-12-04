@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isInternalNavigation } from '../../src/shared/apps/navigation.mjs';
+import { isInternalNavigation, isMeetingLink, isAuthenticationNavigation } from '../../src/shared/apps/navigation.mjs';
 const decide = (targetUrl, options = {}) => isInternalNavigation({serviceUrl:'https://mail.google.com/',currentUrl:'https://mail.google.com/inbox',targetUrl,...options});
 test('service pages and provider families', () => {
   for (const url of ['https://mail.google.com/mail/u/1/', 'https://accounts.google.com/ServiceLogin',
@@ -32,4 +32,16 @@ test('external links and lookalike domains', () => {
 test('long authentication URLs stay internal', () => {
   assert.equal(decide('https://accounts.google.com/signin?state='+'x'.repeat(5000)), true);
   assert.equal(decide('https://accounts.google.com/\n'), false);
+});
+
+test('meeting links use the browser', () => {
+  for (const url of ['https://meet.google.com/abc-defg-hij','https://us02web.zoom.us/j/123','https://teams.microsoft.com/l/meetup-join/123']) {
+    assert.equal(isMeetingLink(url), true); assert.equal(decide(url), false); assert.equal(decide(url,{redirect:true}), false);
+  }
+  assert.equal(isMeetingLink('https://meet.google.com.evil.example/call'), false);
+  assert.equal(isMeetingLink('https://www.google.com/url?q='+encodeURIComponent('https://meet.google.com/abc')), true);
+});
+test('authentication opens in the service', () => {
+  assert.equal(isAuthenticationNavigation({serviceUrl:'https://chat.google.com/',currentUrl:'https://chat.google.com/',targetUrl:'https://accounts.google.com/signin'}), true);
+  assert.equal(isAuthenticationNavigation({serviceUrl:'https://chat.google.com/',currentUrl:'https://chat.google.com/',targetUrl:'https://calendar.google.com/'}), false);
 });
