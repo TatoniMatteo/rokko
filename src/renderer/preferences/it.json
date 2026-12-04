@@ -1,4 +1,5 @@
 {
+  "Add service": "Aggiungi servizio",
   "Settings": "Impostazioni",
   "Home": "Home",
   "Services": "Servizi",
@@ -559,5 +560,15 @@
   "This removes the workspace and its {count} services from Rokko. Other workspaces and global services are kept.": "Il workspace e i suoi {count} servizi verranno rimossi da Rokko. Gli altri workspace e i servizi globali vengono conservati.",
   "Remove workspace and services": "Rimuovi workspace e servizi",
   "Previous web page": "Pagina web precedente",
-  "Next web page": "Pagina web successiva"
+  "Next web page": "Pagina web successiva",
+  "Reset filters": "Reimposta filtri",
+  "Session and notifications": "Sessione e notifiche",
+  "Move {name} up": "Sposta {name} su",
+  "Move {name} down": "Sposta {name} giù",
+  "Appearance and interface": "Aspetto e interfaccia",
+  "Services and accounts": "Servizi e account",
+  "Automation": "Automazioni",
+  "Data and maintenance": "Dati e manutenzione",
+  "Information and help": "Informazioni e aiuto",
+  "Layout and language": "Disposizione e lingua"
 }

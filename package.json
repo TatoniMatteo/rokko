@@ -40,7 +40,12 @@
     "qa:reliability": "node scripts/qa/reliability.mjs --app scripts/qa/reliability-entry.cjs",
     "qa:productivity": "node scripts/qa/productivity.mjs --app scripts/qa/reliability-entry.cjs",
     "supply-chain": "node scripts/release/supply-chain.mjs",
-    "qa:hibernation": "node scripts/qa/hibernation.mjs --app scripts/qa/profile-entry.cjs"
+    "qa:hibernation": "node scripts/qa/hibernation.mjs --app scripts/qa/profile-entry.cjs",
+    "qa:design": "node scripts/qa/design.mjs --app scripts/qa/profile-entry.cjs",
+    "qa:components": "node scripts/qa/components.mjs --app scripts/qa/profile-entry.cjs",
+    "qa:hibernation-layout": "node scripts/qa/hibernation-layout.mjs --app scripts/qa/profile-entry.cjs",
+    "qa:hibernation-settings": "node scripts/qa/hibernation-settings.mjs --app scripts/qa/profile-entry.cjs",
+    "qa:settings-panel": "node scripts/qa/settings-panel.mjs --app scripts/qa/profile-entry.cjs"
   },
   "dependencies": {
     "react": "19.3.1",

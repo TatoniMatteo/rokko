@@ -1,12 +1,13 @@
 import { Page } from '../components/Page';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AppSnapshot } from '../../shared/contracts/model';
 import type { Configuration } from '../../shared/import/configuration.mjs';
 import { Switch, Button, Card } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
-export function ConfigurationPage({ onImported }: { onImported: (snapshot: AppSnapshot) => void }) {
+export function ConfigurationPage({ onImported, onDirty }: { onImported: (snapshot: AppSnapshot) => void; onDirty?: (value:boolean)=>void }) {
   const t = useI18n();
   const [document, setDocument] = useState<Configuration | null>(null);
+  useEffect(()=>onDirty?.(document!==null),[document,onDirty]);
   const [duplicates, setDuplicates] = useState<'skip' | 'copy'>('skip');
   const [appearance, setAppearance] = useState(false);
   const [busy, setBusy] = useState(false),

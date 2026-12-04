@@ -228,6 +228,7 @@ try {
   result.internalPopupAndExternalChoice = true;
   result.redirectAndPopupPolicy = true;
   await click('Impostazioni');
+  await click('Dati e manutenzione');
   await click('Esporta configurazione');
   await eventually(
     () => run('document.body.innerText.includes("Configurazione esportata")'),

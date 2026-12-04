@@ -10,7 +10,7 @@ Un workspace desktop open source per Linux, con servizi web, account separati e 
 
 **Sviluppato con AI · Linux first · Local first · GPL-3.0-or-later**
 
-[Scarica Rokko](https://github.com/TatoniMatteo/rokko/releases) · [Guida utente](.github/GUIDA-UTENTE.md) · [English guide](.github/USER-GUIDE.md) · [Contribuisci](.github/CONTRIBUTING.md)
+[Scarica Rokko](https://github.com/TatoniMatteo/rokko/releases) · [Guida IT/EN](#guida-utente) · [Contribuisci](https://github.com/TatoniMatteo/rokko/pulls)
 
 </div>
 
@@ -29,15 +29,19 @@ nessuna telemetria e nessun backend del progetto: la configurazione resta sul tu
 
 <img src="assets/screenshots/user-guide.png" alt="Guida integrata di Rokko: indice degli argomenti, ricerca e articolo" width="1100">
 
-*La guida integrata nelle build di sviluppo, disponibile anche offline.*
+*La guida integrata, disponibile anche offline.*
 
 ### Cosa puoi fare
 
 - Scegliere fra 100 servizi del catalogo o aggiungere un URL HTTPS personalizzato.
 - Gestire servizi, account e workspace; importare servizi da Rambox e trasferire configurazioni fra installazioni.
 - Personalizzare tema, colore, lingua italiana/inglese e icone dei servizi.
-- Controllare consumi, ibernazione, download e permessi dalle impostazioni.
-- Consultare la guida nel repository; le build dai sorgenti includono anche la guida offline con ricerca.
+- Controllare consumi e download dalle impostazioni, ibernazione e permessi dai controlli dei servizi.
+- Consultare la guida offline nell’app, con indice e ricerca in italiano e inglese.
+
+### Guida utente
+
+Apri **Impostazioni → Informazioni e aiuto → Guida utente** nell’app: trovi istruzioni ricercabili per servizi, account, workspace e aggiornamenti, anche offline.
 
 ### Installa su Linux
 
@@ -49,7 +53,7 @@ sudo apt install ./nome-del-pacchetto.deb
 ```
 
 Per aggiornare, chiudi Rokko e installa il nuovo DEB allo stesso modo. AppImage è disponibile
-come alternativa. [Installazione, aggiornamento e ambienti verificati](.github/LINUX.md).
+come alternativa. La guida nell’app spiega installazione e aggiornamenti.
 
 Rokko è un’**alpha sperimentale**. I pacchetti x64 e ARM64 sono costruiti e provati in CI;
 questo non garantisce ogni desktop o dispositivo. Accesso e notifiche dipendono anche dai
@@ -64,7 +68,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-[Ambiente e contributi](.github/CONTRIBUTING.md) · [Architettura](.github/ARCHITECTURE.md) · [Rilasci](.github/RELEASE.md)
+Prima di proporre una PR, allinea la guida integrata alle modifiche e verifica le parti coinvolte.
 
 ---
 

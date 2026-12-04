@@ -1,0 +1,58 @@
+:root input[type=checkbox][role=switch] {
+  appearance: none;
+  display: inline-block;
+  position: relative;
+  width: 40px;
+  min-width: 40px;
+  height: 24px;
+  min-height: 24px;
+  padding: 3px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel2);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background .16s;
+}
+:root input[type=checkbox][role=switch]::after {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform .16s;
+}
+:root input[type=checkbox][role=switch]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+:root input[type=checkbox][role=switch]:checked::after {
+  background: var(--on-accent);
+  transform: translateX(16px);
+}
+:root input[type=checkbox][role=switch]:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.ui-switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+@media(forced-colors:active) {
+  :root input[type=checkbox][role=switch]:checked {
+    background: Highlight;
+  }
+  :root input[type=checkbox][role=switch]::after {
+    background: ButtonText;
+  }
+  :root input[type=checkbox][role=switch]:checked::after {
+    background: HighlightText;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ui-switch,.ui-switch::after {
+    transition: none!important;
+  }
+}

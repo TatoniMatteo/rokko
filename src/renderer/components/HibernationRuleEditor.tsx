@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import type { AppData } from '../../shared/contracts/model';
 import type { HibernationRule, HibernationCondition } from '../../shared/hibernation/rules.mjs';
 import { Switch, Button, Card, TextField } from './ui';
@@ -48,7 +49,7 @@ export function HibernationRuleEditor({
   return (
     <Card className="hibernation-rule">
       <fieldset disabled={disabled} className="hibernation-fields">
-        <legend>{t('Automatic rule')}</legend>
+        <legend><Icon name="rules"/> {t('Automatic rule')}</legend>
         <label className="notification-toggle">
           <Switch
             checked={rule.enabled}

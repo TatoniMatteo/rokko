@@ -27,4 +27,4 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostica facoltativa
-      description: Rivedi il report locale prima di allegarlo. Per vulnerabilità usa il canale privato in SECURITY.md.
+      description: Rivedi il report locale prima di allegarlo. Per vulnerabilità usa la segnalazione privata nella scheda Security del repository.

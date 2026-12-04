@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon';
 import { Page } from '../components/Page';
 import { useEffect, useState } from 'react';
 import type { AppSnapshot, WebApp } from '../../shared/contracts/model';
@@ -9,6 +10,7 @@ import {
 import { Switch, Button, Card, TextField } from '../components/ui';
 import { HibernationRuleEditor } from '../components/HibernationRuleEditor';
 import { errorMessage, useI18n } from '../preferences/i18n';
+import './HibernationPage.css';
 export function HibernationPage({
   snapshot,
   service,
@@ -71,16 +73,28 @@ export function HibernationPage({
     });
   }
   const dirty = JSON.stringify(saved) !== JSON.stringify(draft);
+  const savedKey = JSON.stringify(saved);
   useEffect(() => {
-    setDraft(saved);
-  }, [saved]);
+    setDraft(JSON.parse(savedKey) as HibernationPolicy);
+  }, [savedKey]);
   function change(policy: HibernationPolicy) {
     setDraft(policy);
     onDirty(JSON.stringify(policy) !== JSON.stringify(saved));
     setError('');
   }
   return (
-    <Page className="configuration-page" title={t('Service hibernation') + (service ? ' · ' + service.name : '')} description={t(service ? 'Rules apply only to this service. Accounts stay on this device.' : 'Choose when background services sleep. Accounts stay on this device.')} busy={busy}>
+    <Page className={`configuration-page hibernation-page${service ? ' hibernation-service-page' : ''}`} eyebrow={<Icon name="hibernation" size={24}/>} title={t('Service hibernation') + (service ? ' · ' + service.name : '')} description={t(service ? 'Rules apply only to this service. Accounts stay on this device.' : 'Choose when background services sleep. Accounts stay on this device.')} busy={busy}>
+      <div className="hibernation-introduction">
+        <p>{t(
+          'Hibernation unloads the page and may discard unsaved website drafts. Cookies are kept. Visible services are protected from custom rules. Selecting a hibernated service wakes it only when the wake-on-selection setting is enabled.',
+        )}</p>
+        {service && <>
+          <p>{t('Audio, downloads and device access follow the general protections. Workspace and general rules also apply.')}</p>
+          {draft.excludedServiceIds.includes(service.id) && <p role="status">{t(
+            'This service is excluded from custom rules in the general hibernation settings.',
+          )}</p>}
+        </>}
+      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -110,8 +124,8 @@ export function HibernationPage({
           </>
         )}
         {service ? (
-          <div className="settings-grid">
-            <Card>
+          <div className="settings-grid hibernation-basics">
+            <Card className="hibernation-startup">
               <h2>{t('At Rokko startup')}</h2>
               <label className="notification-toggle">
                 <Switch
@@ -136,6 +150,7 @@ export function HibernationPage({
                 {t('Hibernate after inactivity')}
               </label>
               <TextField
+                className="hibernation-delay"
                 label={t('Minutes of inactivity')}
                 type="number"
                 min={1}
@@ -145,26 +160,6 @@ export function HibernationPage({
                 value={Number.isFinite(minutes) ? minutes : ''}
                 onChange={(event) => changeInactivity(true, event.target.valueAsNumber)}
               />
-            </Card>
-            <Card>
-              <h2>{t('Before hibernating')}</h2>
-              <p className="page-note">
-                {t(
-                  'Hibernation unloads the page and may discard unsaved website drafts. Cookies are kept. Visible services are protected from custom rules. Selecting a hibernated service wakes it only when the wake-on-selection setting is enabled.',
-                )}
-              </p>
-              <p className="page-note">
-                {t(
-                  'Audio, downloads and device access follow the general protections. Workspace and general rules also apply.',
-                )}
-              </p>
-              {draft.excludedServiceIds.includes(service.id) && (
-                <p role="status">
-                  {t(
-                    'This service is excluded from custom rules in the general hibernation settings.',
-                  )}
-                </p>
-              )}
             </Card>
           </div>
         ) : (
@@ -198,14 +193,6 @@ export function HibernationPage({
               <p className="page-note">
                 {t(
                   'When disabled, selecting a hibernated service shows its suspended page. Resume it there to load the service.',
-                )}
-              </p>
-            </Card>
-            <Card>
-              <h2>{t('Before hibernating')}</h2>
-              <p className="page-note">
-                {t(
-                  'Hibernation unloads the page and may discard unsaved website drafts. Cookies are kept. Visible services are protected from custom rules. Selecting a hibernated service wakes it only when the wake-on-selection setting is enabled.',
                 )}
               </p>
             </Card>

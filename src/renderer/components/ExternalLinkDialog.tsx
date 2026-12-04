@@ -1,7 +1,6 @@
 import type { ExternalLinkRequest } from '../../shared/contracts/model';
-import { Button } from './ui';
+import { Button, Dialog } from './ui';
 import { useI18n } from '../preferences/i18n';
-import { useEffect } from 'react';
 
 export function ExternalLinkDialog({
   request,
@@ -11,22 +10,11 @@ export function ExternalLinkDialog({
   onResolve: (action: 'cancel' | 'external' | 'internal') => void;
 }) {
   const t = useI18n();
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      onResolve('cancel');
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onResolve]);
   return (
-    <div className="dialog-backdrop">
-      <section
+    <Dialog
+        title={t('Open link from {name}?', { name: request.serviceName })}
+        onCancel={() => onResolve('cancel')}
         className="external-link-dialog"
-        role="dialog"
-        aria-modal="true"
         aria-labelledby="external-link-title"
         aria-describedby="external-link-description"
       >
@@ -49,7 +37,6 @@ export function ExternalLinkDialog({
             {t('Cancel')}
           </Button>
         </div>
-      </section>
-    </div>
+    </Dialog>
   );
 }

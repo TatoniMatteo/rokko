@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon';
 import { Page } from '../components/Page';
 import type { ReactNode } from 'react';
 import { Button } from '../components/ui';
@@ -53,7 +54,7 @@ export function ServiceControlsPage({
             {t('Next web page')}
           </Button>
           <Button variant="secondary" className="secondary" onClick={onReload}>
-            {t('Reload')}
+            <Icon name="sync"/>{t('Reload')}
           </Button>
           <Button variant="secondary" className="secondary" onClick={onBrowser}>
             {t('Open in browser')}

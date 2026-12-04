@@ -125,7 +125,9 @@ export function ThemedTooltip({ overService = false }: { overService?: boolean }
   }, [mirror, tooltip]);
 
   useEffect(() => {
+    let dismissTimer: ReturnType<typeof setTimeout>;
     function clear() {
+      clearTimeout(dismissTimer);
       const target = targetRef.current;
       if (target) {
         const describedBy = target
@@ -158,13 +160,20 @@ export function ThemedTooltip({ overService = false }: { overService?: boolean }
     }
 
     function onMouseOver(event: MouseEvent) {
+      if (tooltipRef.current?.contains(event.target as Node)) clearTimeout(dismissTimer);
       const target = closestTooltip(event.target);
-      if (target && target !== targetRef.current) show(target);
+      if (target) {
+        clearTimeout(dismissTimer);
+        if (target !== targetRef.current) show(target);
+      }
     }
     function onMouseOut(event: MouseEvent) {
       const current = closestTooltip(event.target);
-      if (current && current === targetRef.current && !current.contains(event.relatedTarget as Node | null)) {
-        clear();
+      const related = event.relatedTarget as Node | null;
+      if ((current && current === targetRef.current && !current.contains(related) && !tooltipRef.current?.contains(related)) ||
+          (tooltipRef.current?.contains(event.target as Node) && !tooltipRef.current.contains(related) && !targetRef.current?.contains(related))) {
+        clearTimeout(dismissTimer);
+        dismissTimer = setTimeout(clear, 150);
       }
     }
     function onFocusIn(event: FocusEvent) {
@@ -180,6 +189,8 @@ export function ThemedTooltip({ overService = false }: { overService?: boolean }
       if (targetRef.current) setTooltip(positionTooltip(targetRef.current));
     }
 
+    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') clear(); };
+    document.addEventListener('keydown', onEscape);
     document.addEventListener('mouseover', onMouseOver, true);
     document.addEventListener('mouseout', onMouseOut, true);
     document.addEventListener('focusin', onFocusIn);
@@ -205,6 +216,7 @@ export function ThemedTooltip({ overService = false }: { overService?: boolean }
     });
     return () => {
       observer.disconnect();
+      document.removeEventListener('keydown', onEscape);
       document.removeEventListener('mouseover', onMouseOver, true);
       document.removeEventListener('mouseout', onMouseOut, true);
       document.removeEventListener('focusin', onFocusIn);

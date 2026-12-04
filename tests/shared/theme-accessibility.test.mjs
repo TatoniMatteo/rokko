@@ -5,7 +5,7 @@ import { themeTokens, accessibleTheme, contrast } from '../../src/shared/prefere
 
 function check(tokens, label) {
   for (const surface of ['bg', 'panel', 'panel2', 'accent-container']) {
-    for (const foreground of ['text', 'muted', 'accent', 'danger']) {
+    for (const foreground of ['text', 'muted', 'accent', 'danger', 'success', 'warning', 'info', 'focus', 'disabled']) {
       assert.ok(
         contrast(tokens[foreground], tokens[surface]) >= 4.5,
         `${label}: ${foreground}/${surface}`,
