@@ -321,15 +321,13 @@ try {
     secondPage.session,
     `window.open('https://accounts.google.com:${server.address().port}/oauth?client_id=fixture&response_type=code&redirect_uri=${encodeURIComponent(origin + '/second')}');void 0`,
   );
-  await eventually(
-    async () =>
-      (await client.send('Target.getTargets')).targetInfos.some((t) => t.url.includes('/oauth')),
-    'oauth popup',
+  const oauthTarget = await eventually(
+    async () => (await client.send('Target.getTargets')).targetInfos.find((target) => target.url.includes('/oauth')),
+    'login in service view',
   );
-  const targets = (await client.send('Target.getTargets')).targetInfos;
-  assert.equal(targets.find((t) => t.url.includes('/oauth')).targetId, secondPage.id);
+  assert.equal(oauthTarget.targetId, secondPage.id);
   await evaluate(secondPage.session, `location.href=${JSON.stringify(origin + '/second')}`);
-  await eventually(async () => (await evaluate(secondPage.session, 'location.href')) === origin + '/second', 'return from login');
+  await eventually(async () => await evaluate(secondPage.session, `location.href === ${JSON.stringify(origin + '/second')} && document.readyState === 'complete'`), 'return from login');
   result.popupPolicy = true;
   await evaluate(
     secondPage.session,
