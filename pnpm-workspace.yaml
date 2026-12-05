@@ -20,4 +20,4 @@ minimumReleaseAgeExclude:
 overrides:
   "tar@>=7.5.22 <8": 8.1.0
   "minimatch@>=7 <11.0.1": 11.0.10
-  "cross-spawn@>=7 <7.1.0": 7.1.0
+  "cross-spawn@>=7 <7.1.1": 7.1.1
