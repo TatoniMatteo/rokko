@@ -8,6 +8,7 @@ export { Checkbox } from './Checkbox';
 export type { CheckboxProps } from './Checkbox';
 export { Dialog } from './Dialog';
 export type { DialogProps } from './Dialog';
+export { Feedback } from './Feedback';
 export { Field } from './Field';
 export type { FieldProps } from './Field';
 export { IconButton } from './IconButton';

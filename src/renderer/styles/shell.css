@@ -1,16 +1,16 @@
-/* Native shell geometry. Dock item/collapse stride stays 42px. */
+/* Native shell geometry. Collapse and hit targets share the same size. */
 .app-shell{width:100vw;height:100dvh;min-width:0;min-height:0;display:flex;overflow:hidden;background:var(--bg)}
 .dock-left{flex-direction:row}.dock-right{flex-direction:row-reverse}.dock-top{flex-direction:column}.dock-bottom{flex-direction:column-reverse}
 .work-area{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.web-content{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
-.dock{display:flex;flex:none;gap:8px;min-width:0;min-height:0;padding:6px;background:var(--bg)}.dock-left .dock,.dock-right .dock{width:72px;flex-direction:column}.dock-top .dock,.dock-bottom .dock{height:72px}
+.dock{display:flex;flex:none;gap:var(--space-2);min-width:0;min-height:0;padding:var(--space-1);background:var(--panel2)}.dock-left .dock,.dock-right .dock{width:var(--dock-rail,64px);flex-direction:column}.dock-top .dock,.dock-bottom .dock{height:var(--dock-rail,64px)}
 .dock-groups{display:flex;flex:1;gap:8px;min-width:0;min-height:0;scrollbar-width:thin}.dock-left .dock-groups,.dock-right .dock-groups{flex-direction:column}.dock-card{display:flex;gap:4px;flex:none;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:none}.dock-left .dock-card,.dock-right .dock-card{flex-direction:column}.dock-top .dock-card,.dock-bottom .dock-card{flex-direction:row}
-.dock-btn,.workspace-trigger{position:relative;display:grid;place-items:center;flex:none;width:42px;height:42px;padding:9px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;transition:background .16s,color .16s}.dock-btn:hover,.workspace-trigger:hover{background:var(--panel2);color:var(--text)}.dock-btn.selected{background:var(--selected);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.dock-logo{display:block;flex:none;width:28px;height:28px;object-fit:contain;margin:8px auto}.workspace-mark{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);font-size:.875rem;font-weight:600}.service-icon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--panel2);color:var(--text);font-size:.75rem;font-weight:600}.service-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}.service-icon:has(img){background:var(--icon-surface,#f1f4fa);padding:3px}
+.dock-btn,.workspace-trigger{position:relative;display:grid;place-items:center;flex:none;width:var(--target-size,44px);height:var(--target-size,44px);padding:9px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;transition:background var(--motion-short,.12s),color var(--motion-short,.12s)}.dock-btn:hover,.workspace-trigger:hover{background:var(--panel2);color:var(--text)}.dock-btn.selected{background:var(--selected);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.dock-logo{display:block;flex:none;width:28px;height:28px;object-fit:contain;margin:8px auto}.workspace-mark{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);font-size:.875rem;font-weight:600}.service-icon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--panel2);color:var(--text);font-size:.75rem;font-weight:600}.service-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}.service-icon:has(img){background:var(--icon-surface,#f1f4fa);padding:3px}
 .dock{overflow:hidden;overscroll-behavior:contain}
 .dock-groups{scrollbar-width:auto;overscroll-behavior:contain}
 .dock-groups::-webkit-scrollbar{width:4px;height:4px}
 .dock-left .dock,.dock-right .dock{align-items:center}
 .dock-left .dock-groups,.dock-right .dock-groups{width:56px;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
-.dock-left .dock-card,.dock-right .dock-card{width:52px;padding:4px}
+.dock-left .dock-card,.dock-right .dock-card{width:52px;padding:3px}
 .workspace-trigger{position:relative}
 .dock .drag-ghost{opacity:.35}
 .dock-drag-preview.dock-btn,.dock-drag-preview.workspace-trigger{position:fixed;z-index:1001;pointer-events:none;background:var(--panel2);box-shadow:0 4px 14px color-mix(in srgb,#000 30%,transparent);opacity:.9}
@@ -21,21 +21,21 @@
 .dock[aria-orientation=horizontal] [data-drop]::after{top:4px;bottom:4px;width:2px}
 .dock[aria-orientation=horizontal] [data-drop=before]::after{left:0}
 .dock[aria-orientation=horizontal] [data-drop=after]::after{right:0}
-.fixed-collapse-toggle{position:relative;width:42px;height:42px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text);cursor:pointer}
+.fixed-collapse-toggle{position:relative;width:var(--target-size,44px);height:var(--target-size,44px);display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text);cursor:pointer}
 .fixed-collapse-toggle:hover{background:var(--panel2)}
 .dock-services,.dock-actions{min-height:0;min-width:0;overflow:hidden;opacity:1;transition:height .32s cubic-bezier(.2,.7,.2,1),width .32s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
-.dock-left .dock-services,.dock-right .dock-services,.dock-left .dock-actions,.dock-right .dock-actions{width:42px;height:var(--dock-expanded-size)}
+.dock-left .dock-services,.dock-right .dock-services,.dock-left .dock-actions,.dock-right .dock-actions{width:var(--target-size,44px);height:var(--dock-expanded-size)}
 .dock-left .workspace-card.is-collapsed .dock-services,.dock-right .workspace-card.is-collapsed .dock-services,.dock-left .fixed-card.is-collapsed .dock-actions,.dock-right .fixed-card.is-collapsed .dock-actions{height:0;opacity:0}
 .dock-services-inner,.dock-actions{display:flex;align-items:center}
 .dock-services-inner{width:100%;min-height:0;flex-direction:column}
 .dock-actions{flex-direction:column;justify-content:center}
-.dock-top .dock-services,.dock-bottom .dock-services,.dock-top .dock-actions,.dock-bottom .dock-actions{height:42px;width:var(--dock-expanded-size)}
+.dock-top .dock-services,.dock-bottom .dock-services,.dock-top .dock-actions,.dock-bottom .dock-actions{height:var(--target-size,44px);width:var(--dock-expanded-size)}
 .dock-top .workspace-card.is-collapsed .dock-services,.dock-bottom .workspace-card.is-collapsed .dock-services,.dock-top .fixed-card.is-collapsed .dock-actions,.dock-bottom .fixed-card.is-collapsed .dock-actions{width:0;opacity:0}
 .dock-top .dock-services-inner,.dock-bottom .dock-services-inner,.dock-top .dock-actions,.dock-bottom .dock-actions{height:100%;flex-direction:row}
 .fixed-collapse-toggle{z-index:1}
 .workspace-card .workspace-trigger{z-index:1}
 .dock-btn{position:relative}
-.app-tooltip{position:fixed;z-index:1000;--tooltip-max-width:280px;box-sizing:border-box;width:max-content;max-width:min(var(--tooltip-max-width),calc(100vw - 16px));padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 8px 24px color-mix(in srgb,#000 22%,transparent);font-size:12px;line-height:1.4;white-space:normal;word-break:normal;overflow-wrap:break-word;pointer-events:auto;animation:app-tooltip-in .12s ease-out}
+.app-tooltip{position:fixed;z-index:1000;--tooltip-max-width:280px;box-sizing:border-box;width:max-content;max-width:min(var(--tooltip-max-width),calc(100vw - 16px));padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 8px 24px color-mix(in srgb,#000 22%,transparent);font-size:12px;line-height:1.4;white-space:normal;word-break:normal;overflow-wrap:break-word;pointer-events:auto;animation:app-tooltip-in var(--motion-short,.12s) ease-out}
 .app-tooltip-right{transform:translateY(-50%)}
 .app-tooltip-left{transform:translate(-100%,-50%)}
 .app-tooltip-below{transform:translateX(-50%)}
@@ -50,6 +50,6 @@
 .dock-top .dock-groups,.dock-bottom .dock-groups{height:56px;align-items:center;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}
 .dock-top .dock-card,.dock-bottom .dock-card{height:50px;padding:3px 5px}
 
-.dock-services,.dock-actions{transition:height .2s,width .2s,opacity .16s}.dock-top .dock-card,.dock-bottom .dock-card{height:52px;padding:4px}.dock-left .dock-groups,.dock-right .dock-groups{width:60px}.dock-top .dock-groups,.dock-bottom .dock-groups{height:60px}.dock-top .dock-logo,.dock-bottom .dock-logo{margin:auto 8px}
+.dock-services,.dock-actions{transition:height var(--motion-normal,.2s),width var(--motion-normal,.2s),opacity var(--motion-short,.12s)}.dock-top .dock-card,.dock-bottom .dock-card{height:52px;padding:3px}.dock-left .dock-groups,.dock-right .dock-groups{width:56px}.dock-top .dock-groups,.dock-bottom .dock-groups{height:56px}.dock-top .dock-logo,.dock-bottom .dock-logo{margin:auto 8px}
 .app-tooltip{box-shadow:none;border-radius:6px;font-size:.75rem}.service-status{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:16px;height:16px;border:2px solid var(--panel);border-radius:50%;background:var(--panel2);color:var(--text);font-size:.625rem;line-height:1;pointer-events:none}.service-status.status-failed{background:var(--danger);color:var(--bg)}.dock-btn[data-service-status=not-loaded] .service-icon{opacity:.55}
 .split-toolbar{display:flex;align-items:center;gap:1rem;min-height:44px;padding:4px 12px;border-bottom:1px solid var(--line);font-size:.75rem}.split-toolbar>strong,.split-toolbar>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.split-surface{display:grid;width:100%;height:100%;position:relative}.split-pane{grid-row:1;min-width:0;min-height:0}.split-placeholder{display:grid;place-content:center;gap:1rem;height:100%;text-align:center;padding:1.5rem}.split-divider{grid-row:1;grid-column:2;cursor:col-resize;background:var(--line);touch-action:none}.split-divider:hover,.split-divider:focus-visible{background:var(--accent)}

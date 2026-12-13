@@ -5,6 +5,7 @@ import { createRuntime } from './runtime.mjs';
 import { interfaceDriver } from './interface-driver.mjs';
 import { eventually, serviceFixture } from './service-fixture.mjs';
 import { connect } from './cdp.mjs';
+import { contrast } from '../../src/shared/preferences/theme.mjs';
 
 process.env.ROKKO_PROFILE_QA = '1';
 const { launch, output, config } = await createRuntime('.codex/tasks/design-qa');
@@ -69,6 +70,12 @@ try {
             });
           }
           const target = JSON.stringify(trigger);
+          assert.deepEqual(await ui.run(`(() => {
+            const button = document.querySelector(${target}).getBoundingClientRect();
+            const rail = document.querySelector('.dock').getBoundingClientRect();
+            const orientation = document.querySelector('.dock').getAttribute('aria-orientation');
+            return [button.width, button.height, orientation === 'horizontal' ? rail.height : rail.width];
+          })()`), [44, 44, 64], 'dock touch target and rail');
           const point = await eventually(() => ui.run(`(() => {
             const button = document.querySelector(${target});
             if (!button?.checkVisibility() || button.closest('[inert]')) return null;
@@ -157,6 +164,16 @@ try {
   await checkDockTooltip();
   result.dockTooltip = true;
   await ui.heading('Your space, your way.');
+  assert.ok(await ui.run(`(async () => {
+    await document.fonts.ready;
+    const heading = document.querySelector('.page-heading h1');
+    const button = document.querySelector('.dashboard-actions button');
+    return document.fonts.check('14px "Inter Variable"') &&
+      [...document.fonts].some(font => font.family === 'Inter Variable' && font.status === 'loaded') &&
+      getComputedStyle(heading).fontSize === '24px' &&
+      button.getBoundingClientRect().height >= 44 &&
+      getComputedStyle(button.querySelector('.workspace-icon')).maskImage.includes('add-');
+  })()`), 'local design font, type scale, target and SVG');
   await capture('dashboard-empty');
   await ui.run('window.rokko.addWorkspace("Research with a deliberately long workspace name")');
   const workspaceId = (await ui.state()).data.selectedWorkspaceId;
@@ -216,6 +233,20 @@ try {
       await ui.run(`window.rokko.getSnapshot().then(s=>window.rokko.setPreferences({...s.preferences,seed:${JSON.stringify(seed)},theme:${JSON.stringify(theme)}}))`);
       await browser.command('Page.reload');
       await ui.activate('Settings');
+      const palette = await ui.run(`(() => {
+        const style = getComputedStyle(document.documentElement);
+        const roles = ['bg','panel','panel2','accent-container','text','muted','accent','on-accent',
+          'accent-hover','focus','border','danger','success'];
+        return Object.fromEntries(roles.map(role => [role, style.getPropertyValue('--' + role)]));
+      })()`);
+      for (const surface of ['bg', 'panel', 'panel2', 'accent-container']) {
+        for (const role of ['text', 'muted', 'accent', 'danger', 'success'])
+          assert.ok(contrast(palette[role], palette[surface]) >= 4.5, `${seed}/${theme}: ${role} on ${surface}`);
+        for (const role of ['focus', 'border'])
+          assert.ok(contrast(palette[role], palette[surface]) >= 3, `${seed}/${theme}: ${role} on ${surface}`);
+      }
+      for (const role of ['accent', 'accent-hover'])
+        assert.ok(contrast(palette['on-accent'], palette[role]) >= 4.5, `${seed}/${theme}: button label on ${role}`);
       await capture(`${theme}-${seed.slice(1)}`);
     }
   }

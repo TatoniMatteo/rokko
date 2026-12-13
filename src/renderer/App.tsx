@@ -20,7 +20,7 @@ import { ServiceControlsPage } from './pages/ServiceControlsPage';
 import { ServiceErrorPage } from './pages/ServiceErrorPage';
 import { useServiceViewport } from './hooks/useServiceViewport';
 import { KeyboardShortcutsPage } from './pages/KeyboardShortcutsPage';
-import { Button } from './components/ui';
+import { Button, Feedback, IconButton } from './components/ui';
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import type {
   ContextMenuRequest,
@@ -405,13 +405,10 @@ export function App() {
   }
 
 
+  const darkTheme = preferences.theme === 'dark' || (preferences.theme === 'system' && systemDark);
   if (snapshot.recovery)
     return (
-      <LanguageContext value={preferences.language}>
-        <DesignStyles
-          seed={preferences.seed}
-          dark={preferences.theme === 'dark' || (preferences.theme === 'system' && systemDark)}
-        />
+      <LanguageContext value={preferences.language}><DesignStyles seed={preferences.seed} dark={darkTheme}>
         <ThemedTooltip />
         <div className="app-shell">
           <main className="work-area">
@@ -436,14 +433,10 @@ export function App() {
             )}
           </main>
         </div>
-      </LanguageContext>
+      </DesignStyles></LanguageContext>
     );
   return (
-    <LanguageContext value={preferences.language}>
-      <DesignStyles
-        seed={preferences.seed}
-        dark={preferences.theme === 'dark' || (preferences.theme === 'system' && systemDark)}
-      />
+    <LanguageContext value={preferences.language}><DesignStyles seed={preferences.seed} dark={darkTheme}>
       <ThemedTooltip overService={page === 'home' && snapshot.activeAppId !== null} />
       <div className={`app-shell dock-${preferences.dock}`}>
         <Dock
@@ -522,18 +515,11 @@ export function App() {
               </div>
             </section>
           )}
-          {error && (
-            <div role="alert" className="inline-error">
-              <p>{t(error)}</p>
-              <button
-                className="icon-btn"
-                aria-label={t('Dismiss error')}
-                onClick={() => setError('')}
-              >
-                <Icon name="close" size={15} />
-              </button>
-            </div>
-          )}
+          {error && <Feedback kind="error" action={
+            <IconButton label={t('Dismiss error')} onClick={() => setError('')}>
+              <Icon name="close" size={15} />
+            </IconButton>
+          }>{t(error)}</Feedback>}
           {page === 'home' && active && secondary && <SplitToolbar primary={active} secondary={secondary}
             onClose={()=>void run(()=>window.rokko.setSplit(null,savedPreferences.split.ratio))} />}
           <PageNavigationContext value={{ disabled: busy, onBack: page === 'home' || page === 'dashboard' ? undefined : () =>
@@ -777,6 +763,6 @@ export function App() {
           )}
         </main>
       </div>
-    </LanguageContext>
+    </DesignStyles></LanguageContext>
   );
 }

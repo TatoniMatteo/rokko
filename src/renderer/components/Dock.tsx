@@ -220,7 +220,7 @@ export function Dock({ data, lifecycle, preferences, activeId, page, onHome, onS
       <div
         className="dock-services"
         inert={isCollapsed}
-        style={{ '--dock-expanded-size': `${42 * apps.length}px` } as React.CSSProperties}
+        style={{ '--dock-expanded-size': `calc(${apps.length} * var(--target-size,44px))` } as React.CSSProperties}
       >
       <div className="dock-services-inner">
         {apps.map((service) => {
@@ -291,7 +291,7 @@ export function Dock({ data, lifecycle, preferences, activeId, page, onHome, onS
       className="dock-actions"
       id="dock-actions"
       inert={fixedCollapsed}
-      style={{ '--dock-expanded-size': `${42 * 3}px` } as React.CSSProperties}
+      style={{ '--dock-expanded-size': `calc(3 * var(--target-size,44px))` } as React.CSSProperties}
     >
       <button className={`dock-btn ${page === 'dashboard' ? 'selected' : ''}`} {...tooltip(t('Home'))} aria-label={t('Home')} aria-current={page === 'dashboard' ? 'page' : undefined} onKeyDown={dockKey} onClick={onHome}><Icon name="home"/></button>
       <button className={`dock-btn ${page === 'settings' ? 'selected' : ''}`} {...tooltip(t('Settings'))} aria-label={t('Settings')} aria-current={page === 'settings' ? 'page' : undefined} onKeyDown={dockKey} onClick={onSettings}><Icon name="settings"/></button>

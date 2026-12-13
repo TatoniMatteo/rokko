@@ -17,7 +17,7 @@ function semanticRoles(tokens) {
     }
     return tokens.text;
   };
-  return { ...tokens, success: readable('#237749'), warning: readable('#9a6300'),
+  return { ...tokens, success: readable(tokens.success ?? '#237749'), warning: readable('#9a6300'),
     info: readable('#276ca8'), focus: tokens.accent, selected: tokens['accent-container'], disabled: tokens.muted };
 }
 export function themeTokens(seed, dark) {

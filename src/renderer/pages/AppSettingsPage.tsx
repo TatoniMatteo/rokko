@@ -1,7 +1,7 @@
 import { Page } from '../components/Page';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Accordion, Switch, Button, TextField, Spinner } from '../components/ui';
+import { Accordion, Switch, Button, TextField, Feedback } from '../components/ui';
 import { useI18n, errorMessage } from '../preferences/i18n';
 import type { AppInput, WebApp, Workspace } from '../../shared/contracts/model';
 import { normalizeHttpsUrl, validTitle } from '../../shared/security/validation.mjs';
@@ -157,12 +157,7 @@ export function AppSettingsPage({
             </span>
           }>
           <div className="icon-settings-body">
-            {readingIcon && (
-              <p className="loading-status" role="status">
-                <Spinner />
-                {t('Loading')}
-              </p>
-            )}
+            {readingIcon && <Feedback kind="loading">{t('Loading')}</Feedback>}
             <label htmlFor="app-icon">{t('Choose an image')}</label>
             <input
               id="app-icon"
@@ -255,11 +250,7 @@ export function AppSettingsPage({
           >
             {t('Send test notification')}
           </Button>
-          {testStatus && (
-            <p className="page-note loading-status" role="status">
-              {t(testStatus)}
-            </p>
-          )}
+          {testStatus && <Feedback className="page-note">{t(testStatus)}</Feedback>}
         </section>
         {app && <section className="settings-card full-width">
           <h2>{t('Service hibernation')}</h2>
