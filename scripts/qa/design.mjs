@@ -48,6 +48,115 @@ try {
     await browser.command('Emulation.clearDeviceMetricsOverride');
 
   }
+  async function checkDockTooltip(overService = false) {
+    const { preferences } = await ui.state();
+    const trigger = '.fixed-card .dock-btn[aria-label="Ricerca rapida"]';
+    try {
+      for (const dock of overService ? ['top'] : ['top', 'right', 'bottom', 'left']) {
+        await ui.run(`window.rokko.setPreferences(${JSON.stringify({
+          ...preferences, dock, language: 'it', theme: 'dark',
+        })})`);
+        await browser.command('Page.reload');
+        await eventually(() => ui.run(`Boolean(document.querySelector('.app-shell.dock-${dock}'))`), dock);
+        if (await ui.run('Boolean(document.querySelector(".fixed-card.is-collapsed"))')) {
+          await ui.focus('.fixed-collapse-toggle');
+          await ui.key('Enter');
+        }
+        for (const [width, height] of dock === 'top' && !overService ? [[820, 600], [1440, 900]] : [[0, 0]]) {
+          if (width) {
+            await browser.command('Emulation.setDeviceMetricsOverride', {
+              width, height, deviceScaleFactor: 1, mobile: false,
+            });
+          }
+          const target = JSON.stringify(trigger);
+          const point = await eventually(() => ui.run(`(() => {
+            const button = document.querySelector(${target});
+            if (!button?.checkVisibility() || button.closest('[inert]')) return null;
+            const rect = button.getBoundingClientRect();
+            const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+            return document.elementFromPoint(x, y)?.closest('button') === button ? { x, y } : null;
+          })()`), 'quick switch trigger');
+          const tooltip = JSON.stringify(`.app-tooltip-dock-${dock}[role="tooltip"]`);
+          const show = () => eventually(() => ui.run(
+            `document.querySelector(${tooltip})?.textContent === 'Ricerca rapida'`,
+          ), 'quick switch tooltip');
+          await browser.command('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+          await show();
+          await ui.run('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+          const name = `dock-tooltip-${overService ? 'service' : dock}-${width || 'native'}`;
+          const shot = await browser.command('Page.captureScreenshot', { format: 'png' });
+          await writeFile(join(output, name + '.png'), Buffer.from(shot.data, 'base64'));
+          const geometry = await ui.run(`(() => {
+            const tooltip = document.querySelector(${tooltip});
+            const button = document.querySelector(${target});
+            const rect = tooltip.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(tooltip);
+            const lines = new Set([...range.getClientRects()].map(line => line.top)).size;
+            const clone = tooltip.cloneNode(true);
+            Object.assign(clone.style, { width: 'max-content', maxWidth: 'none', whiteSpace: 'nowrap', visibility: 'hidden' });
+            document.body.append(clone);
+            const intrinsic = clone.getBoundingClientRect().width;
+            clone.remove();
+            return { lines, intrinsic, width: rect.width,
+              inside: rect.left >= 7 && rect.right <= innerWidth - 7 &&
+                rect.top >= 7 && rect.bottom <= innerHeight - 7,
+              belowTrigger: rect.top >= button.getBoundingClientRect().bottom };
+          })()`);
+          assert.ok(geometry.lines === 1 && geometry.width >= geometry.intrinsic - 1 &&
+            geometry.inside && (dock !== 'top' || geometry.belowTrigger), name + ': ' + JSON.stringify(geometry));
+          if (overService) {
+            const preview = await eventually(async () => (await client.send('Target.getTargets')).targetInfos
+              .find(target => target.url.startsWith('data:text/html,') && target.url.includes('data%3Aimage%2Fpng')),
+            'native tooltip preview');
+            const { sessionId } = await client.send('Target.attachToTarget', { targetId: preview.targetId, flatten: true });
+            try {
+              await eventually(async () => (await client.send('Runtime.evaluate', {
+                expression: 'Boolean(document.images[0]?.naturalWidth)',
+                returnByValue: true,
+              }, sessionId)).result.value, 'native tooltip image');
+              const nativeShot = await client.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+              await writeFile(join(output, 'dock-tooltip-service-preview.png'), Buffer.from(nativeShot.data, 'base64'));
+            } finally {
+              await client.send('Target.detachFromTarget', { sessionId });
+            }
+          }
+          await ui.key('Escape');
+          await eventually(() => ui.run(`!document.querySelector(${tooltip})`), 'dock tooltip dismissed');
+          await browser.command('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+          await ui.focus(trigger);
+          await show();
+          await ui.key('Escape');
+          await eventually(() => ui.run(`!document.querySelector(${tooltip})`), 'focused dock tooltip dismissed');
+          await ui.key('Tab');
+          if (width === 820) {
+            const longLabel = 'Ricerca rapida ' + 'etichetamoltolunga'.repeat(12);
+            await ui.run(`document.querySelector(${target}).dataset.tooltip = ${JSON.stringify(longLabel)}`);
+            await browser.command('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+            await eventually(() => ui.run(`document.querySelector(${tooltip})?.textContent === ${JSON.stringify(longLabel)}`),
+              'long dock tooltip');
+            assert.ok(await ui.run(`(() => {
+              const element = document.querySelector(${tooltip});
+              const rect = element.getBoundingClientRect();
+              return rect.width <= 240 && rect.left >= 7 && rect.right <= innerWidth - 7 &&
+                element.scrollWidth <= element.clientWidth;
+            })()`), 'long dock tooltip overflow');
+            await ui.run(`document.querySelector(${target}).dataset.tooltip = 'Ricerca rapida'`);
+            await ui.key('Escape');
+            await browser.command('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+          }
+          await browser.command('Emulation.clearDeviceMetricsOverride');
+        }
+      }
+    } finally {
+      await browser.command('Emulation.clearDeviceMetricsOverride');
+      await ui.run(`window.rokko.setPreferences(${JSON.stringify(preferences)})`);
+      await browser.command('Page.reload');
+    }
+  }
+  await checkDockTooltip();
+  result.dockTooltip = true;
+  await ui.heading('Your space, your way.');
   await capture('dashboard-empty');
   await ui.run('window.rokko.addWorkspace("Research with a deliberately long workspace name")');
   const workspaceId = (await ui.state()).data.selectedWorkspaceId;
@@ -125,6 +234,10 @@ try {
   await capture('quick-switch');
   await ui.key('Escape');
   const service = (await ui.state()).data.apps[0];
+  await ui.activate(service.name);
+  await fixture.ready(service.url);
+  await checkDockTooltip(true);
+  result.nativeDockTooltip = true;
   await ui.run(`window.rokko.suspendService(${JSON.stringify(service.id)})`);
   await ui.activate(service.name);
   await ui.heading('Service suspended');
