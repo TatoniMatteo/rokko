@@ -58,7 +58,7 @@ async function generate() {
     for (const item of packages) {
       let license;
       for (const directory of item.paths ?? []) {
-        for (const filename of ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license', 'license.md']) {
+        for (const filename of ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENSE-MIT.txt', 'license', 'license.md']) {
           try {
             license = await readFile(join(directory, filename), 'utf8');
             break;

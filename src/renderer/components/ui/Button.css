@@ -4,17 +4,17 @@
   align-items: center;
   justify-content: center;
   gap: .5rem;
-  min-height: 44px;
+  min-height: var(--target-size,44px);
   width: auto;
   max-width: 100%;
   padding: .625rem 1rem;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font-size: .875rem;
+  font-size: var(--font-body,.875rem);
   font-weight: 600;
   line-height: 1.4286;
   text-align: center;
-  transition: background .16s,border-color .16s;
+  transition: background var(--motion-short,.12s),border-color var(--motion-short,.12s);
 }
 .ui-button-label {
   display: inline-flex;
@@ -67,13 +67,13 @@
   margin: auto;
 }
 .compact {
-  min-height: 40px;
+  min-height: var(--target-size,44px);
   padding: .5rem .75rem;
 }
 .text-button {
   border: 0;
   padding: .5rem 0;
-  min-height: 40px;
+  min-height: var(--target-size,44px);
   font: inherit;
   cursor: pointer;
 }
@@ -81,7 +81,7 @@
   text-decoration: underline;
 }
 .ui-button[data-size=small] {
-  min-height: 40px;
+  min-height: var(--target-size,44px);
   padding: .5rem .75rem;
 }
 .ui-button[data-full-width=true] {

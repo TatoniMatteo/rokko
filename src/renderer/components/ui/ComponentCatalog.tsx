@@ -13,8 +13,7 @@ export default function ComponentCatalog() {
   const [mixed, setMixed] = useState(true);
   const initialFocus = useRef<HTMLInputElement>(null);
   const [enabled, setEnabled] = useState(true);
-  return <main className="work-area" style={{ height: '100dvh' }}>
-    <DesignStyles seed={seed} dark={dark}/>
+  return <DesignStyles seed={seed} dark={dark}><main className="work-area" style={{ height: '100dvh' }}>
     <Page title="Quiet Workspace" description="Rokko · component catalogue (development only)">
       <Card><h2>Theme</h2><div className="page-actions">
         <label htmlFor="component-catalog-dark"><Switch id="component-catalog-dark" checked={dark} onChange={event => setDark(event.target.checked)}/> Dark</label>
@@ -46,5 +45,5 @@ export default function ComponentCatalog() {
       <Card><h2>Dialog</h2><Button variant="secondary" onClick={() => setDialog(true)}>Open dialog</Button></Card>
       <Dialog title="Example dialog" open={dialog} initialFocusRef={initialFocus} onCancel={() => setDialog(false)}><h2>Example dialog</h2><TextField label="Name" ref={initialFocus}/><Button onClick={() => setDialog(false)}>Close</Button></Dialog>
     </Page>
-  </main>;
+  </main></DesignStyles>;
 }
