@@ -35,15 +35,15 @@
 .fixed-collapse-toggle{z-index:1}
 .workspace-card .workspace-trigger{z-index:1}
 .dock-btn{position:relative}
-.app-tooltip{position:fixed;z-index:1000;max-width:280px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 8px 24px color-mix(in srgb,#000 22%,transparent);font-size:12px;line-height:1.4;overflow-wrap:anywhere;pointer-events:auto;animation:app-tooltip-in .12s ease-out}
+.app-tooltip{position:fixed;z-index:1000;--tooltip-max-width:280px;box-sizing:border-box;width:max-content;max-width:min(var(--tooltip-max-width),calc(100vw - 16px));padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 8px 24px color-mix(in srgb,#000 22%,transparent);font-size:12px;line-height:1.4;white-space:normal;word-break:normal;overflow-wrap:break-word;pointer-events:auto;animation:app-tooltip-in .12s ease-out}
 .app-tooltip-right{transform:translateY(-50%)}
 .app-tooltip-left{transform:translate(-100%,-50%)}
 .app-tooltip-below{transform:translateX(-50%)}
 .app-tooltip-above{transform:translate(-50%,-100%)}
-.app-tooltip-dock-left{max-width:240px;transform:translateY(-50%)}
-.app-tooltip-dock-right{max-width:240px;transform:translate(-100%,-50%)}
-.app-tooltip-dock-top{max-width:240px;transform:translateX(-50%)}
-.app-tooltip-dock-bottom{max-width:240px;transform:translate(-50%,-100%)}
+.app-tooltip-dock-left{--tooltip-max-width:240px;transform:translateY(-50%)}
+.app-tooltip-dock-right{--tooltip-max-width:240px;transform:translate(-100%,-50%)}
+.app-tooltip-dock-top{--tooltip-max-width:240px;transform:translateX(-50%)}
+.app-tooltip-dock-bottom{--tooltip-max-width:240px;transform:translate(-50%,-100%)}
 @keyframes app-tooltip-in{from{opacity:0}to{opacity:1}}
 .dock-btn .notification-badge{position:absolute;top:0;right:0;z-index:2;display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border:2px solid var(--panel);border-radius:999px;background:var(--danger);color:var(--bg);font-size:10px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
 .dock-top .dock,.dock-bottom .dock{align-items:center}
